@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang=\"id\">
+<head>
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+    <title>SANS VICTIM Marketplace</title>
+    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css\">
+    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap\" rel=\"stylesheet\">
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --primary-hover: #E85F00;
+            --accent: #FFA24C;
+            --bg-color: #F5F5F5;
+            --card-bg: #FFFFFF;
+            --dark-text: #2F2F2F;
+            --light-text: #757575;
+            --border-color: #E8E8E8;
+            --icon-color: #2F2F2F;
+            --verified: #1D9BF0;
+            --danger: #EF4444;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --overlay: rgba(0,0,0,0.5);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+            --gray-grad: linear-gradient(135deg, #d8d8d8 0%, #a8a8a8 50%, #888 100%);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #121212;
+                --card-bg: #1E1E1E;
+                --dark-text: #F5F5F5;
+                --light-text: #A0A0A0;
+                --border-color: #2C2C2C;
+                --icon-color: #F5F5F5;
+                --overlay: rgba(0,0,0,0.7);
+                --gray-grad: linear-gradient(135deg, #4a4a4a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--dark-text); overflow-x: hidden; transition: background 0.3s, color 0.3s; }
+        .screen { display: none; min-height: 100vh; padding-bottom: 80px; }
+        .screen.active { display: block; }
+        .container { padding: 20px; max-width: 1280px; margin: auto; }
+
+        h1, h2, h3 { font-weight: 700; color: var(--dark-text); }
+        .brand-text { font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+
+        .btn { padding: 12px 20px; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(255,107,0,0.2); }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border-color); color: var(--dark-text); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: rgba(255,107,0,0.05); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-discord { background: #5865F2; color: white; }
+        .btn-discord:hover { background: #4752C4; }
+        .btn-wa { background: #25D366; color: white; }
+        .btn-wa:hover { background: #128C7E; }
+        .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+        .input-group { margin-bottom: 16px; width: 100%; position: relative; }
+        .input-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; color: var(--dark-text); }
+        .input-group input, .input-group textarea, .input-group select { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); background: var(--card-bg); color: var(--dark-text); font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,0,0.1); }
+        /* PW Toggle - precise positioning */
+        .input-group { position: relative; }
+        .pw-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--light-text); font-size: 1.05rem; padding: 4px; user-select: none; z-index: 5; }
+        .input-group label + input + .pw-toggle, .input-group label + .pw-toggle { top: calc(50% + 12px); }
+        /* When there's a label, push down toggle */
+        .input-group:has(label) .pw-toggle { top: 38px; transform: none; }
+        .pw-toggle:hover { color: var(--primary); }
+
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; max-width: calc(100vw - 40px); }
+        .toast { background: var(--card-bg); color: var(--dark-text); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); animation: slideIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275), fadeOut 0.3s 2.7s forwards; display: flex; align-items: center; justify-content: space-between; min-width: 240px; gap: 12px; font-weight: 500; }
+        @keyframes slideIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+        .modal-overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 10001; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--card-bg); padding: 30px; border-radius: var(--radius-lg); width: 90%; max-width: 460px; box-shadow: var(--shadow-lg); text-align: center; max-height: 90vh; overflow-y: auto; animation: popIn 0.25s ease-out; }
+        @keyframes popIn { from { transform: scale(0.95) translateY(-10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        .modal-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .modal-text { margin-bottom: 18px; color: var(--light-text); font-size: 0.95rem; line-height: 1.5; }
+        .modal-actions { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+        .modal-actions .btn { flex: 1; }
+
+        .verified-badge { color: var(--verified); margin-left: 4px; font-size: 0.85em; }
+        .custom-role-badge { background: #FFD700; color: #000; font-size: 0.65rem; padding: 2px 7px; border-radius: var(--radius-full); font-weight: 700; margin-left: 5px; vertical-align: middle; box-shadow: 0 2px 4px rgba(255,215,0,0.3); }
+
+        .sidebar { position: fixed; top: 0; left: -340px; width: 290px; height: 100%; background: var(--card-bg); box-shadow: var(--shadow-lg); z-index: 1000; transition: left 0.3s cubic-bezier(0.4,0,0.2,1); overflow-y: auto; padding: 24px 0; }
+        .sidebar.active { left: 0; }
+        .sidebar-overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 999; display: none; backdrop-filter: blur(2px); }
+        .sidebar-overlay.active { display: block; }
+        .category-item { padding: 14px 24px; cursor: pointer; display: flex; align-items: center; gap: 12px; font-weight: 500; color: var(--dark-text); transition: 0.2s; }
+        .category-item i { width: 20px; text-align: center; color: var(--light-text); }
+        .category-item:hover, .category-item.active { background: rgba(255,107,0,0.05); color: var(--primary); border-right: 3px solid var(--primary); }
+        .category-item:hover i, .category-item.active i { color: var(--primary); }
+
+        /* SPLASH (intro loading) */
+        #splash-screen { position: fixed; inset: 0; background: var(--card-bg); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; transition: opacity 0.5s, visibility 0.5s; display: none; }
+        #splash-screen.active { display: flex; }
+        .splash-content { text-align: center; animation: slideUpFade 0.8s ease-out; }
+        .splash-logo-circle { width: 110px; height: 110px; background: var(--primary); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 22px; color: white; font-size: 2.6rem; font-weight: 800; box-shadow: 0 12px 30px rgba(255,107,0,0.35); animation: pulse 1.6s infinite ease-in-out; }
+        .splash-title { font-size: 2.6rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+        .splash-sub { font-size: 1.1rem; color: var(--light-text); margin-top: 8px; font-weight: 500; }
+        .loader-bar { width: 180px; height: 4px; background: var(--border-color); border-radius: 4px; margin: 32px auto 0; overflow: hidden; position: relative; }
+        .loader-progress { position: absolute; left: 0; top: 0; height: 100%; width: 50%; background: var(--primary); border-radius: 4px; animation: loading 1.4s infinite ease-in-out; }
+        @keyframes slideUpFade { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        #auth-screen.active { display: flex; align-items: center; justify-content: center; flex-direction: column; min-height: 100vh; padding: 20px; }
+        .auth-box { background: var(--card-bg); padding: 40px 30px; border-radius: var(--radius-lg); width: 100%; max-width: 440px; box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-logo { width: 64px; height: 64px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.5rem; margin: 0 auto 15px; }
+        .auth-tabs { display: flex; margin-bottom: 25px; border-bottom: 2px solid var(--border-color); }
+        .auth-tab { flex: 1; padding: 12px; cursor: pointer; font-weight: 600; color: var(--light-text); transition: 0.3s; text-align: center; position: relative; }
+        .auth-tab.active { color: var(--primary); }
+        .auth-tab.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 2px; background: var(--primary); border-radius: 2px 2px 0 0; }
+        .file-upload-wrapper { position: relative; width: 90px; height: 90px; margin: 0 auto 20px; border-radius: 50%; border: 2px dashed var(--border-color); display: flex; justify-content: center; align-items: center; overflow: hidden; cursor: pointer; background: var(--bg-color); }
+        .file-upload-wrapper:hover { border-color: var(--primary); }
+        .file-upload-wrapper img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .file-upload-wrapper i { font-size: 24px; color: var(--light-text); }
+        .file-upload-wrapper input[type=\"file\"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        /* NAVBAR - mobile friendly wrap */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: var(--card-bg); position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); border-bottom: 1px solid var(--border-color); gap: 16px; flex-wrap: wrap; }
+        .nav-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 0 0 auto; }
+        .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .hamburger { font-size: 1.2rem; color: var(--icon-color); cursor: pointer; padding: 8px; border-radius: 8px; transition: background 0.2s; }
+        .hamburger:hover { background: var(--bg-color); color: var(--primary); }
+        .store-logo { height: 34px; width: 34px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.85rem; cursor: pointer; flex-shrink: 0; }
+        .store-name { font-size: 1.2rem; cursor: pointer; white-space: nowrap; }
+        .search-bar { flex: 1 1 240px; max-width: 500px; position: relative; min-width: 180px; }
+        .search-bar input { width: 100%; padding: 10px 16px 10px 40px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-color); color: var(--dark-text); outline: none; font-size: 0.95rem; }
+        .search-bar input:focus { background: var(--card-bg); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,0,0.1); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--light-text); pointer-events: none; }
+        .icon-btn { cursor: pointer; font-size: 1.2rem; color: var(--icon-color); padding: 8px; border-radius: 8px; transition: 0.2s; position: relative; }
+        .icon-btn:hover { background: var(--bg-color); color: var(--primary); }
+        .icon-dev { color: var(--primary) !important; }
+        .notif-badge { position: absolute; top: 2px; right: 2px; background: var(--danger); color: white; font-size: 0.65rem; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 0 4px; }
+        .notif-badge.hidden { display: none; }
+
+        .profile-area { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 12px 6px 6px; border-radius: var(--radius-full); border: 1px solid transparent; transition: 0.2s; min-width: 0; }
+        .profile-area:hover { background: var(--bg-color); border-color: var(--border-color); }
+        .profile-pic { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); display: flex; justify-content: center; align-items: center; color: white; overflow: hidden; font-size: 0.9rem; flex-shrink: 0; }
+        .profile-pic img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-name { font-weight: 600; font-size: 0.9rem; color: var(--dark-text); display: flex; align-items: center; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .profile-name #nav-username { overflow: hidden; text-overflow: ellipsis; max-width: 130px; display: inline-block; vertical-align: middle; }
+
+        .settings-dropdown { position: absolute; right: 24px; top: 70px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); width: 240px; display: none; flex-direction: column; box-shadow: var(--shadow-lg); z-index: 200; overflow: hidden; padding: 8px 0; }
+        .settings-dropdown.show { display: flex; animation: slideUpFade 0.2s ease-out; }
+        .settings-dropdown button { padding: 12px 20px; background: none; border: none; text-align: left; width: 100%; cursor: pointer; color: var(--dark-text); display: flex; align-items: center; gap: 12px; font-size: 0.95rem; font-weight: 500; }
+        .settings-dropdown button i { color: var(--light-text); width: 16px; text-align: center; }
+        .settings-dropdown button:hover { background: var(--bg-color); color: var(--primary); }
+        .settings-dropdown button:hover i { color: var(--primary); }
+        .settings-dropdown .divider { height: 1px; background: var(--border-color); margin: 4px 0; }
+
+        /* PASAR TERBARU pill - gray gradient */
+        .header-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 12px; }
+        .pasar-title-pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; background: var(--gray-grad); color: #fff; border-radius: var(--radius-full); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.5px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); text-transform: uppercase; }
+        .pasar-title-pill i { color: #fff; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+        .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; position: relative; }
+        .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+        .card-img { width: 100%; height: 180px; background: var(--bg-color); position: relative; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .card-stock-badge { position: absolute; top: 12px; left: 12px; background: var(--primary); color: white; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; z-index: 2; }
+        .card-category-badge { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.92); color: var(--dark-text); padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; z-index: 2; backdrop-filter: blur(4px); }
+        .card-sold-out { position: absolute; inset: 0; background: rgba(255,255,255,0.85); color: var(--dark-text); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; z-index: 3; text-transform: uppercase; letter-spacing: 1px; backdrop-filter: blur(2px); }
+        .card-info { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-weight: 600; margin-bottom: 8px; font-size: 1.05rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+        .card-seller { font-size: 0.85rem; color: var(--light-text); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .card-price { color: var(--primary); font-weight: 700; font-size: 1.25rem; }
+
+        /* DETAIL - Image slider */
+        .detail-layout { display: flex; gap: 40px; margin-top: 10px; background: var(--card-bg); padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+        .detail-gallery { flex: 1; min-width: 320px; }
+        .slider { position: relative; width: 100%; height: 420px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-color); touch-action: pan-y; user-select: none; }
+        .slider-track { display: flex; height: 100%; transition: transform 0.4s cubic-bezier(0.4,0,0.2,1); }
+        .slider-track img { min-width: 100%; height: 100%; object-fit: contain; flex-shrink: 0; pointer-events: none; }
+        .slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 4; color: var(--dark-text); font-size: 1rem; }
+        .slider-arrow:hover { background: var(--primary); color: white; }
+        .slider-arrow.prev { left: 12px; }
+        .slider-arrow.next { right: 12px; }
+        .slider-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 4; }
+        .slider-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.6); cursor: pointer; transition: 0.2s; }
+        .slider-dot.active { background: var(--primary); width: 24px; border-radius: 4px; }
+        .detail-thumbnails { display: flex; gap: 10px; margin-top: 14px; overflow-x: auto; padding-bottom: 8px; }
+        .detail-thumb { width: 70px; height: 70px; border-radius: var(--radius-md); cursor: pointer; border: 2px solid transparent; opacity: 0.6; transition: 0.2s; object-fit: cover; flex-shrink: 0; }
+        .detail-thumb:hover, .detail-thumb.active { opacity: 1; border-color: var(--primary); }
+
+        .detail-info { flex: 1.2; display: flex; flex-direction: column; }
+        .detail-category { font-size: 0.85rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .detail-title { font-size: 1.8rem; margin-bottom: 14px; line-height: 1.3; font-weight: 800; }
+        .detail-price { font-size: 1.9rem; color: var(--primary); font-weight: 800; margin-bottom: 14px; }
+        .detail-stock { font-size: 0.95rem; font-weight: 600; margin-bottom: 22px; display: flex; align-items: center; gap: 8px; }
+        .detail-seller-box { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 22px; }
+        .detail-desc-box { margin-bottom: 28px; flex-grow: 1; }
+        .detail-desc-title { font-weight: 700; margin-bottom: 12px; font-size: 1.05rem; }
+        .detail-desc-content { white-space: pre-wrap; color: var(--light-text); line-height: 1.7; font-size: 0.95rem; }
+        .contact-group { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+        .action-stack { display: flex; flex-direction: column; gap: 10px; }
+        .action-stack .btn { width: 100%; }
+
+        .profile-container { display: flex; gap: 30px; margin-top: 10px; }
+        .profile-sidebar { width: 340px; background: var(--card-bg); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); align-self: flex-start; box-shadow: var(--shadow-sm); }
+        .profile-main { flex: 1; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); padding: 30px; box-shadow: var(--shadow-sm); }
+        .store-info-banner { background: var(--gray-grad); color: white; padding: 18px 22px; border-radius: var(--radius-md); margin-bottom: 22px; display: flex; align-items: center; gap: 14px; }
+        .store-info-banner .store-logo { background: rgba(255,255,255,0.2); width: 48px; height: 48px; font-size: 1.1rem; }
+        .store-info-banner-text { font-weight: 700; font-size: 1.1rem; }
+        .store-info-banner-sub { font-size: 0.85rem; opacity: 0.9; }
+
+        .history-item { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .history-item:hover { border-color: var(--primary); }
+        .history-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; font-size: 0.9rem; gap: 10px; flex-wrap: wrap; }
+        .tx-id { font-family: monospace; background: var(--bg-color); padding: 4px 8px; border-radius: 4px; color: var(--light-text); font-weight: bold; font-size: 0.8rem; }
+        .history-body { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .status-chip { padding: 4px 10px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-pending { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .status-confirmed { background: rgba(29,155,240,0.15); color: var(--verified); }
+        .status-completed { background: rgba(16,185,129,0.15); color: var(--success); }
+        .status-cancelled { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+        .my-product-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 12px; gap: 12px; }
+        .my-product-info { display: flex; align-items: center; gap: 14px; flex-grow: 1; min-width: 0; }
+        .my-product-info img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+        .my-product-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .my-product-actions .btn { padding: 8px 12px; font-size: 0.85rem; }
+
+        /* CHAT */
+        .chat-layout { display: flex; gap: 16px; height: calc(100vh - 140px); background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color); overflow: hidden; box-shadow: var(--shadow-sm); }
+        .chat-list { width: 320px; flex-shrink: 0; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .chat-list-header { padding: 18px 20px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 1.1rem; }
+        .chat-list-items { flex: 1; overflow-y: auto; }
+        .chat-list-item { padding: 14px 18px; cursor: pointer; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-color); transition: 0.2s; }
+        .chat-list-item:hover, .chat-list-item.active { background: var(--bg-color); }
+        .chat-list-item.unread { background: rgba(255,107,0,0.06); }
+        .chat-list-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .chat-list-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .chat-list-info { flex: 1; min-width: 0; }
+        .chat-list-name { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 4px; }
+        .chat-list-preview { font-size: 0.8rem; color: var(--light-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-list-unread { background: var(--primary); color: white; border-radius: 10px; min-width: 18px; height: 18px; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+
+        .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .chat-header { padding: 14px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 12px; }
+        .chat-header-back { display: none; cursor: pointer; padding: 6px 10px; border-radius: 8px; }
+        .chat-header-back:hover { background: var(--bg-color); }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 20px; background: var(--bg-color); display: flex; flex-direction: column; gap: 10px; }
+        .chat-empty { display: flex; flex: 1; align-items: center; justify-content: center; color: var(--light-text); text-align: center; padding: 20px; }
+        .chat-msg { max-width: 75%; padding: 10px 14px; border-radius: 14px; font-size: 0.92rem; line-height: 1.4; word-wrap: break-word; position: relative; }
+        .chat-msg.mine { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .chat-msg.other { background: var(--card-bg); color: var(--dark-text); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border-color); }
+        .chat-msg img { max-width: 100%; border-radius: 8px; margin-bottom: 4px; display: block; cursor: pointer; }
+        .chat-msg-time { font-size: 0.7rem; opacity: 0.7; margin-top: 4px; }
+        .chat-input-bar { padding: 14px 16px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; align-items: center; background: var(--card-bg); }
+        .chat-input-bar input[type=\"text\"] { flex: 1; padding: 10px 14px; border-radius: var(--radius-full); border: 1px solid var(--border-color); background: var(--bg-color); color: var(--dark-text); outline: none; }
+        .chat-input-bar input[type=\"text\"]:focus { border-color: var(--primary); }
+        .chat-icon-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-color); border: none; color: var(--dark-text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .chat-icon-btn:hover { background: var(--primary); color: white; }
+        .chat-send-btn { background: var(--primary); color: white; }
+        .chat-send-btn:hover { background: var(--primary-hover); }
+        .chat-img-preview { display: flex; gap: 6px; padding: 0 16px 8px; }
+        .chat-img-preview img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); }
+
+        /* Notification panel */
+        .notif-panel { position: fixed; top: 70px; right: 20px; width: 360px; max-width: calc(100vw - 40px); max-height: 70vh; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 200; display: none; flex-direction: column; overflow: hidden; }
+        .notif-panel.show { display: flex; animation: slideUpFade 0.2s; }
+        .notif-panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border-color); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+        .notif-panel-list { overflow-y: auto; flex: 1; }
+        .notif-panel-empty { padding: 30px 20px; text-align: center; color: var(--light-text); font-size: 0.9rem; }
+        .notif-item { padding: 12px 18px; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; align-items: flex-start; gap: 10px; }
+        .notif-item:hover { background: var(--bg-color); }
+        .notif-item.unread { background: rgba(255,107,0,0.05); }
+        .notif-item i { color: var(--primary); margin-top: 4px; }
+        .notif-item-text { flex: 1; font-size: 0.9rem; line-height: 1.4; }
+        .notif-item-time { font-size: 0.75rem; color: var(--light-text); margin-top: 4px; }
+
+        .order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .order-actions .btn { padding: 6px 12px; font-size: 0.8rem; }
+
+        /* Dev table */
+        .dev-table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: var(--radius-md); overflow: hidden; font-size: 0.9rem; border: 1px solid var(--border-color); }
+        .dev-table th, .dev-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .dev-table th { background: var(--bg-color); font-weight: 600; color: var(--light-text); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.5px; }
+        .dev-table select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--dark-text); font-size: 0.85rem; }
+
+        /* RESPONSIVE MOBILE */
+        @media (max-width: 768px) {
+            .navbar { padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
+            .nav-left { flex: 1 1 100%; justify-content: flex-start; order: 1; }
+            .nav-right { order: 2; flex: 1 1 100%; justify-content: flex-end; padding-top: 4px; border-top: 1px dashed var(--border-color); }
+            .search-bar { flex: 1 1 100%; order: 3; max-width: none; }
+            .store-name { font-size: 1.05rem; }
+            .profile-name { display: flex !important; }
+            .profile-name #nav-username { max-width: 90px; font-size: 0.85rem; }
+            .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .card-img { height: 130px; }
+            .card-info { padding: 10px; }
+            .card-title { font-size: 0.85rem; }
+            .card-price { font-size: 1rem; }
+            .card-stock-badge { padding: 3px 7px; font-size: 0.65rem; top: 8px; left: 8px; }
+            .card-category-badge { padding: 3px 7px; font-size: 0.65rem; top: 8px; right: 8px; }
+            .detail-layout { flex-direction: column; padding: 18px; gap: 20px; }
+            .slider { height: 280px; }
+            .detail-title { font-size: 1.4rem; }
+            .detail-price { font-size: 1.5rem; }
+            .contact-group { flex-direction: column; }
+            .contact-group .btn { width: 100%; }
+            .profile-container { flex-direction: column; }
+            .profile-sidebar, .profile-main { width: 100%; }
+            .my-product-item { flex-direction: column; align-items: stretch; gap: 12px; }
+            .my-product-actions { width: 100%; }
+            .my-product-actions .btn { flex: 1; }
+            .chat-layout { flex-direction: column; height: calc(100vh - 130px); }
+            .chat-list { width: 100%; max-height: 200px; }
+            .chat-list.hide-mobile { display: none; }
+            .chat-main.hide-mobile { display: none; }
+            .chat-header-back { display: flex; align-items: center; }
+            .pasar-title-pill { font-size: 0.95rem; padding: 10px 18px; }
+            .settings-dropdown { right: 10px; top: auto; }
+            .notif-panel { right: 10px; width: calc(100vw - 20px); }
+        }
+
+        /* Image viewer modal */
+        .img-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10002; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .img-viewer.active { display: flex; }
+        .img-viewer img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+        .img-viewer-close { position: absolute; top: 20px; right: 20px; color: white; font-size: 2rem; cursor: pointer; background: rgba(255,255,255,0.1); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+<div id=\"toast-container\"></div>
+
+<!-- General modal -->
+<div id=\"custom-modal\" class=\"modal-overlay\">
+    <div class=\"modal-box\">
+        <h3 id=\"modal-title\" class=\"modal-title\">Konfirmasi</h3>
+        <p id=\"modal-text\" class=\"modal-text\">Apakah Anda yakin?</p>
+        <div id=\"modal-body-extra\"></div>
+        <div class=\"modal-actions\">
+            <button class=\"btn btn-outline\" id=\"modal-btn-cancel\">Batal</button>
+            <button class=\"btn btn-primary\" id=\"modal-btn-confirm\">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
+
+<!-- Buy modal -->
+<div id=\"buy-modal\" class=\"modal-overlay\">
+    <div class=\"modal-box\">
+        <h3 class=\"modal-title\"><i class=\"fa-solid fa-cart-shopping\"></i> Beli Barang</h3>
+        <p id=\"buy-item-title\" style=\"font-weight:700; margin-bottom:6px; font-size:1.05rem;\"></p>
+        <p style=\"color:var(--primary); font-weight:800; font-size:1.15rem; margin-bottom:16px;\" id=\"buy-item-price\"></p>
+        <div class=\"input-group\" style=\"text-align:left;\">
+            <label>Jumlah (stok tersedia: <span id=\"buy-max-stock\"></span>)</label>
+            <input type=\"number\" id=\"buy-qty\" value=\"1\" min=\"1\" oninput=\"updateBuyTotal()\">
+            <small style=\"color:var(--light-text); font-size:0.78rem;\">Jika melebihi stok, otomatis dipotong ke jumlah maksimum.</small>
+        </div>
+        <div style=\"background:var(--bg-color); padding:12px; border-radius:var(--radius-md); margin-bottom:14px; text-align:left;\">
+            <div style=\"display:flex; justify-content:space-between; font-size:0.9rem;\"><span>Total:</span><strong id=\"buy-total\" style=\"color:var(--primary);\">Rp 0</strong></div>
+        </div>
+        <div class=\"modal-actions\">
+            <button class=\"btn btn-outline\" onclick=\"document.getElementById('buy-modal').classList.remove('active')\">Batal</button>
+            <button class=\"btn btn-primary\" onclick=\"processBuy()\"><i class=\"fa-solid fa-cart-arrow-down\"></i> Pesan</button>
+        </div>
+    </div>
+</div>
+
+<!-- Image viewer -->
+<div id=\"img-viewer\" class=\"img-viewer\" onclick=\"closeImgViewer(event)\">
+    <div class=\"img-viewer-close\"><i class=\"fa-solid fa-xmark\"></i></div>
+    <img id=\"img-viewer-src\" src=\"\">
+</div>
+
+<!-- Sidebar -->
+<div class=\"sidebar-overlay\" id=\"sidebar-overlay\" onclick=\"toggleSidebar()\"></div>
+<div class=\"sidebar\" id=\"sidebar-menu\">
+    <div style=\"padding: 0 24px 20px; border-bottom:1px solid var(--border-color); margin-bottom:10px;\">
+        <div class=\"brand-text\" style=\"font-size:1.2rem;\">Kategori Menu</div>
+    </div>
+    <div class=\"category-item active\" onclick=\"filterCategory('Semua', this)\"><i class=\"fa-solid fa-layer-group\"></i> Semua Barang</div>
+    <div class=\"category-item\" onclick=\"filterCategory('Robux', this)\"><i class=\"fa-solid fa-coins\"></i> Robux</div>
+    <div class=\"category-item\" onclick=\"filterCategory('Item', this)\"><i class=\"fa-solid fa-khanda\"></i> Item In-Game</div>
+    <div class=\"category-item\" onclick=\"filterCategory('GIG', this)\"><i class=\"fa-solid fa-gift\"></i> Gift In Game (GIG)</div>
+    <div class=\"category-item\" onclick=\"filterCategory('Lainnya', this)\"><i class=\"fa-solid fa-ellipsis\"></i> Lainnya</div>
+</div>
+
+<!-- SPLASH -->
+<div id=\"splash-screen\" class=\"screen active\">
+    <div class=\"splash-content\">
+        <div class=\"splash-logo-circle\">SV</div>
+        <div class=\"splash-title\">SANS VICTIM</div>
+        <div class=\"splash-sub\">Premium Marketplace</div>
+        <div class=\"loader-bar\"><div class=\"loader-progress\"></div></div>
+    </div>
+</div>
+
+<!-- AUTH -->
+<div id=\"auth-screen\" class=\"screen\">
+    <div class=\"auth-box\">
+        <div class=\"auth-header\">
+            <div class=\"auth-logo\">SV</div>
+            <h2 class=\"brand-text\" style=\"font-size:1.6rem;\">SANS VICTIM</h2>
+        </div>
+        <div class=\"auth-tabs\">
+            <div class=\"auth-tab active\" onclick=\"switchAuthTab('login')\" id=\"tab-login\">Masuk</div>
+            <div class=\"auth-tab\" onclick=\"switchAuthTab('register')\" id=\"tab-register\">Daftar</div>
+        </div>
+        <!-- LOGIN -->
+        <div id=\"form-login\">
+            <div class=\"input-group\">
+                <label>Username</label>
+                <input type=\"text\" id=\"login-username\" placeholder=\"Masukkan username\">
+            </div>
+            <div class=\"input-group\">
+                <label>Password</label>
+                <input type=\"password\" id=\"login-password\" placeholder=\"Masukkan password\">
+                <i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('login-password', this)\"></i>
+            </div>
+            <button class=\"btn btn-primary\" style=\"width:100%; margin-bottom:16px; padding:14px;\" onclick=\"processLogin()\">Masuk Sistem</button>
+            <a href=\"#\" style=\"color:var(--primary); font-size:0.85rem; font-weight:600; text-decoration:none;\" onclick=\"showForgotPassword(); return false;\">Lupa Password?</a>
+        </div>
+        <!-- REGISTER -->
+        <div id=\"form-register\" style=\"display:none;\">
+            <div class=\"file-upload-wrapper\" title=\"Upload Foto Profil (Opsional)\">
+                <i class=\"fa-solid fa-camera\" id=\"reg-cam-icon\"></i>
+                <img id=\"reg-pic-preview\" src=\"\" alt=\"Profile\">
+                <input type=\"file\" accept=\"image/*\" id=\"reg-profile-pic\" onchange=\"previewProfilePic(event,'reg-pic-preview','reg-cam-icon')\">
+            </div>
+            <div class=\"input-group\">
+                <label>Username</label>
+                <input type=\"text\" id=\"reg-username\" placeholder=\"Buat username unik\">
+            </div>
+            <div class=\"input-group\">
+                <label>Nama Toko (Display Name)</label>
+                <input type=\"text\" id=\"reg-storename\" placeholder=\"Nama toko/etalase Anda\">
+            </div>
+            <div class=\"input-group\">
+                <label>Bio Singkat (Opsional)</label>
+                <input type=\"text\" id=\"reg-bio\" placeholder=\"Contoh: Penjual Robux terpercaya\">
+            </div>
+            <div class=\"input-group\">
+                <label>Password</label>
+                <input type=\"password\" id=\"reg-password\" placeholder=\"Buat password kuat\">
+                <i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('reg-password', this)\"></i>
+            </div>
+            <div class=\"input-group\">
+                <label>PIN Pemulihan (4 Angka)</label>
+                <input type=\"password\" id=\"reg-pin\" placeholder=\"Contoh: 1234\" maxlength=\"4\">
+                <i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('reg-pin', this)\"></i>
+            </div>
+            <button class=\"btn btn-primary\" style=\"width:100%; padding:14px;\" onclick=\"processRegister()\">Buat Akun &amp; Masuk</button>
+        </div>
+    </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class=\"navbar\" id=\"main-nav\" style=\"display:none;\">
+    <div class=\"nav-left\">
+        <i class=\"fa-solid fa-bars hamburger\" onclick=\"toggleSidebar()\"></i>
+        <div class=\"store-logo\" onclick=\"goToHome()\">SV</div>
+        <div class=\"store-name brand-text\" onclick=\"goToHome()\">SANS VICTIM</div>
+    </div>
+    <div class=\"search-bar\">
+        <i class=\"fa-solid fa-magnifying-glass search-icon\"></i>
+        <input type=\"text\" id=\"search-input\" placeholder=\"Cari barang atau jasa...\" onkeyup=\"searchProducts()\">
+    </div>
+    <div class=\"nav-right\">
+        <i class=\"fa-solid fa-comments icon-btn\" title=\"Chat\" onclick=\"goToChat()\"><span class=\"notif-badge hidden\" id=\"chat-badge\">0</span></i>
+        <i class=\"fa-solid fa-bell icon-btn\" title=\"Notifikasi\" onclick=\"toggleNotifPanel(event)\"><span class=\"notif-badge hidden\" id=\"notif-badge\">0</span></i>
+        <i class=\"fa-solid fa-plus icon-btn\" title=\"Jual Barang\" onclick=\"goToUpload()\"></i>
+        <i class=\"fa-solid fa-receipt icon-btn\" title=\"Riwayat Transaksi\" onclick=\"goToHistory()\"></i>
+        <i class=\"fa-solid fa-shield-halved icon-btn icon-dev\" id=\"nav-dev-icon\" style=\"display:none;\" title=\"Developer Menu\" onclick=\"goToDeveloper()\"></i>
+        <div class=\"profile-area\" onclick=\"toggleSettings(event)\">
+            <div class=\"profile-pic\">
+                <img id=\"nav-profile-img\" src=\"\" style=\"display:none;\">
+                <i id=\"nav-profile-icon\" class=\"fa-solid fa-user\"></i>
+            </div>
+            <div class=\"profile-name\">
+                <span id=\"nav-username\">User</span>
+                <i class=\"fa-solid fa-chevron-down\" style=\"font-size:10px; margin-left:8px; color:var(--light-text);\"></i>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Settings dropdown -->
+<div id=\"settings-menu\" class=\"settings-dropdown\">
+    <button onclick=\"goToHome()\"><i class=\"fa-solid fa-house\"></i> Beranda Market</button>
+    <button onclick=\"goToProfile()\"><i class=\"fa-solid fa-user-pen\"></i> Profil &amp; Etalase</button>
+    <button onclick=\"goToChat()\"><i class=\"fa-solid fa-comments\"></i> Chat Saya</button>
+    <button onclick=\"goToHistory()\"><i class=\"fa-solid fa-receipt\"></i> Riwayat</button>
+    <div class=\"divider\"></div>
+    <button onclick=\"handleCustomerService()\"><i class=\"fa-brands fa-discord\"></i> Bantuan (CS)</button>
+    <button onclick=\"confirmLogout()\" style=\"color:var(--danger);\"><i class=\"fa-solid fa-right-from-bracket\" style=\"color:var(--danger);\"></i> Keluar Akun</button>
+</div>
+
+<!-- Notification panel -->
+<div id=\"notif-panel\" class=\"notif-panel\">
+    <div class=\"notif-panel-header\">
+        <span>Notifikasi</span>
+        <button class=\"btn btn-outline\" style=\"padding:4px 10px; font-size:0.75rem;\" onclick=\"markAllNotifRead()\">Tandai dibaca</button>
+    </div>
+    <div class=\"notif-panel-list\" id=\"notif-panel-list\"></div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id=\"main-screen\" class=\"screen\">
+    <div class=\"container\">
+        <div class=\"header-title\">
+            <div class=\"pasar-title-pill\" id=\"marketplace-title\"><i class=\"fa-solid fa-fire\"></i> PASAR TERBARU</div>
+        </div>
+        <div class=\"grid\" id=\"product-list\"></div>
+    </div>
+</div>
+
+<!-- PRODUCT DETAIL -->
+<div id=\"product-detail-screen\" class=\"screen\">
+    <div class=\"container\" style=\"max-width:1000px;\">
+        <button class=\"btn btn-outline\" style=\"margin-bottom:20px;\" onclick=\"goToHome()\"><i class=\"fa-solid fa-arrow-left\"></i> Kembali</button>
+        <div class=\"detail-layout\" id=\"pd-container\"></div>
+    </div>
+</div>
+
+<!-- PROFILE & ETALASE -->
+<div id=\"profile-screen\" class=\"screen\">
+    <div class=\"container\" style=\"max-width:1100px;\">
+        <button class=\"btn btn-outline\" style=\"margin-bottom:20px;\" onclick=\"goToHome()\"><i class=\"fa-solid fa-arrow-left\"></i> Kembali</button>
+        <div class=\"profile-container\">
+            <div class=\"profile-sidebar\">
+                <h3 style=\"margin-bottom:20px; font-size:1.15rem;\">Pengaturan Profil</h3>
+                <div class=\"file-upload-wrapper\" style=\"width:100px; height:100px;\">
+                    <i class=\"fa-solid fa-camera\" id=\"edit-cam-icon\"></i>
+                    <img id=\"edit-pic-preview\" src=\"\" alt=\"Profile\">
+                    <input type=\"file\" accept=\"image/*\" id=\"edit-profile-pic\" onchange=\"previewProfilePic(event,'edit-pic-preview','edit-cam-icon')\">
+                </div>
+                <div class=\"input-group\">
+                    <label>Username</label>
+                    <input type=\"text\" id=\"edit-username\" placeholder=\"Username baru\">
+                </div>
+                <div class=\"input-group\">
+                    <label>Nama Toko</label>
+                    <input type=\"text\" id=\"edit-storename\" placeholder=\"Nama toko Anda\">
+                </div>
+                <div class=\"input-group\">
+                    <label>Bio</label>
+                    <input type=\"text\" id=\"edit-bio\" placeholder=\"Bio singkat\">
+                </div>
+                <div class=\"input-group\">
+                    <label>Password Lama</label>
+                    <input type=\"password\" id=\"edit-oldpass\" placeholder=\"Kosongkan jika tidak ganti\">
+                    <i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('edit-oldpass', this)\"></i>
+                </div>
+                <div class=\"input-group\">
+                    <label>Password Baru</label>
+                    <input type=\"password\" id=\"edit-password\" placeholder=\"Kosongkan jika tetap\">
+                    <i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('edit-password', this)\"></i>
+                </div>
+                <button class=\"btn btn-primary\" style=\"width:100%; margin-top:8px;\" onclick=\"updateProfile()\">Simpan Profil</button>
+            </div>
+            <div class=\"profile-main\">
+                <div class=\"store-info-banner\">
+                    <div class=\"store-logo\"><i class=\"fa-solid fa-store\"></i></div>
+                    <div>
+                        <div class=\"store-info-banner-text\" id=\"store-banner-name\">Nama Toko</div>
+                        <div class=\"store-info-banner-sub\" id=\"store-banner-bio\">Bio toko</div>
+                    </div>
+                </div>
+                <h3 style=\"margin-bottom:18px; color:var(--primary); font-size:1.2rem;\">Etalase Jualan Saya</h3>
+                <div id=\"my-products-list-container\"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- UPLOAD / EDIT -->
+<div id=\"upload-screen\" class=\"screen\">
+    <div class=\"container\" style=\"max-width:800px;\">
+        <button class=\"btn btn-outline\" style=\"margin-bottom:20px;\" onclick=\"goToProfile()\"><i class=\"fa-solid fa-arrow-left\"></i> Batal</button>
+        <div style=\"background:var(--card-bg); padding:30px; border-radius:var(--radius-lg); border:1px solid var(--border-color); box-shadow:var(--shadow-sm);\">
+            <h2 id=\"sell-form-title\" style=\"margin-bottom:24px; color:var(--primary);\">Formulir Penjualan</h2>
+            <input type=\"hidden\" id=\"edit-product-id\" value=\"\">
+            <div class=\"input-group\">
+                <label>Kategori</label>
+                <select id=\"sell-category\">
+                    <option value=\"Robux\">Robux</option>
+                    <option value=\"Item\">Item In-Game</option>
+                    <option value=\"GIG\">Gift In Game (GIG)</option>
+                    <option value=\"Lainnya\">Lainnya</option>
+                </select>
+            </div>
+            <div class=\"input-group\" id=\"image-upload-group\">
+                <label>Foto Barang (Minimal 1, bisa banyak untuk slider)</label>
+                <input type=\"file\" multiple accept=\"image/*\" id=\"sell-images\" onchange=\"previewSellImages(event)\" style=\"padding:8px;\">
+            </div>
+            <div style=\"display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;\" id=\"sell-image-preview-container\"></div>
+            <div class=\"input-group\">
+                <label>Judul Jualan</label>
+                <input type=\"text\" id=\"sell-title\" placeholder=\"Contoh: Akun Level Max\">
+            </div>
+            <div class=\"input-group\">
+                <label>Deskripsi Lengkap</label>
+                <textarea id=\"sell-desc\" rows=\"4\" placeholder=\"Jelaskan detail barang Anda...\"></textarea>
+            </div>
+            <div style=\"display:flex; gap:16px; flex-wrap:wrap;\">
+                <div class=\"input-group\" style=\"flex:1; min-width:150px;\">
+                    <label>Harga (Rp)</label>
+                    <input type=\"number\" id=\"sell-price\" placeholder=\"150000\">
+                </div>
+                <div class=\"input-group\" style=\"flex:1; min-width:100px;\">
+                    <label>Stok</label>
+                    <input type=\"number\" id=\"sell-stock\" value=\"1\" min=\"0\">
+                </div>
+            </div>
+            <hr style=\"border:0; border-top:1px solid var(--border-color); margin:10px 0 22px;\">
+            <p style=\"font-size:0.85rem; color:var(--light-text); margin-bottom:12px;\">Kontak Penjual (link Discord/WA tampil di detail produk)</p>
+            <div class=\"input-group\">
+                <label>Link Discord (Opsional)</label>
+                <input type=\"text\" id=\"sell-contact-discord\" placeholder=\"https://discord.gg/...\">
+            </div>
+            <div class=\"input-group\">
+                <label>Nomor WhatsApp (Opsional)</label>
+                <input type=\"text\" id=\"sell-contact-wa\" placeholder=\"08123456789\">
+            </div>
+            <button class=\"btn btn-primary\" style=\"width:100%; font-size:1rem; padding:16px; margin-top:10px;\" id=\"btn-submit-product\" onclick=\"submitProduct()\">Upload ke Marketplace</button>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY / ORDERS -->
+<div id=\"history-screen\" class=\"screen\">
+    <div class=\"container\" style=\"max-width:900px;\">
+        <button class=\"btn btn-outline\" style=\"margin-bottom:20px;\" onclick=\"goToHome()\"><i class=\"fa-solid fa-arrow-left\"></i> Kembali</button>
+        <div class=\"header-title\">
+            <h2><i class=\"fa-solid fa-receipt\" style=\"color:var(--primary);\"></i> Riwayat &amp; Pesanan</h2>
+        </div>
+        <div style=\"display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;\" id=\"history-tabs\">
+            <button class=\"btn btn-primary\" onclick=\"renderHistory('all')\">Semua</button>
+            <button class=\"btn btn-outline\" onclick=\"renderHistory('buy')\">Pembelian Saya</button>
+            <button class=\"btn btn-outline\" onclick=\"renderHistory('sell')\">Penjualan Saya</button>
+        </div>
+        <div id=\"history-list-container\"></div>
+    </div>
+</div>
+
+<!-- CHAT SCREEN -->
+<div id=\"chat-screen\" class=\"screen\">
+    <div class=\"container\" style=\"max-width:1100px; padding:14px;\">
+        <button class=\"btn btn-outline\" style=\"margin-bottom:14px;\" onclick=\"goToHome()\"><i class=\"fa-solid fa-arrow-left\"></i> Kembali</button>
+        <div class=\"chat-layout\">
+            <div class=\"chat-list\" id=\"chat-list-pane\">
+                <div class=\"chat-list-header\"><i class=\"fa-solid fa-comments\" style=\"color:var(--primary);\"></i> Pesan Saya</div>
+                <div class=\"chat-list-items\" id=\"chat-list-items\"></div>
+            </div>
+            <div class=\"chat-main\" id=\"chat-main-pane\">
+                <div class=\"chat-empty\" id=\"chat-empty\"><div><i class=\"fa-solid fa-comment-dots\" style=\"font-size:3rem; color:var(--border-color); margin-bottom:12px;\"></i><br>Pilih percakapan untuk mulai chat.</div></div>
+                <div class=\"chat-header\" id=\"chat-active-header\" style=\"display:none;\">
+                    <span class=\"chat-header-back\" onclick=\"closeChatActive()\"><i class=\"fa-solid fa-arrow-left\"></i></span>
+                    <div class=\"chat-list-avatar\" id=\"chat-active-avatar\"><i class=\"fa-solid fa-user\"></i></div>
+                    <div>
+                        <div class=\"chat-list-name\" id=\"chat-active-name\">User</div>
+                        <div class=\"chat-list-preview\" id=\"chat-active-sub\">online</div>
+                    </div>
+                </div>
+                <div class=\"chat-messages\" id=\"chat-messages\" style=\"display:none;\"></div>
+                <div id=\"chat-img-preview-container\" class=\"chat-img-preview\"></div>
+                <div class=\"chat-input-bar\" id=\"chat-input-bar\" style=\"display:none;\">
+                    <label class=\"chat-icon-btn\" title=\"Kirim gambar\" style=\"cursor:pointer;\">
+                        <i class=\"fa-solid fa-image\"></i>
+                        <input type=\"file\" accept=\"image/*\" multiple onchange=\"onChatImageSelect(event)\" style=\"display:none;\">
+                    </label>
+                    <input type=\"text\" id=\"chat-msg-input\" placeholder=\"Tulis pesan...\" onkeydown=\"if(event.key==='Enter') sendChatMessage()\">
+                    <button class=\"chat-icon-btn chat-send-btn\" onclick=\"sendChatMessage()\"><i class=\"fa-solid fa-paper-plane\"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DEVELOPER -->
+<div id=\"dev-screen\" class=\"screen\">
+    <div class=\"container\">
+        <button class=\"btn btn-outline\" style=\"margin-bottom:20px;\" onclick=\"goToHome()\"><i class=\"fa-solid fa-arrow-left\"></i> Keluar Dev Mode</button>
+        <h2 style=\"color:var(--primary); margin-bottom:20px; font-size:1.7rem;\"><i class=\"fa-solid fa-shield-halved\"></i> Administrator Panel</h2>
+        <div style=\"display:flex; gap:14px; margin-bottom:20px; flex-wrap:wrap;\">
+            <div style=\"flex:1; min-width:140px; background:var(--card-bg); padding:18px; border-radius:var(--radius-lg); border:1px solid var(--border-color); text-align:center;\">
+                <h3 style=\"font-size:1.8rem; color:var(--primary);\" id=\"dev-stat-users\">0</h3>
+                <p style=\"color:var(--light-text); font-size:0.85rem; font-weight:600;\">Total User</p>
+            </div>
+            <div style=\"flex:1; min-width:140px; background:var(--card-bg); padding:18px; border-radius:var(--radius-lg); border:1px solid var(--border-color); text-align:center;\">
+                <h3 style=\"font-size:1.8rem; color:var(--primary);\" id=\"dev-stat-products\">0</h3>
+                <p style=\"color:var(--light-text); font-size:0.85rem; font-weight:600;\">Barang Aktif</p>
+            </div>
+            <div style=\"flex:1; min-width:140px; background:var(--card-bg); padding:18px; border-radius:var(--radius-lg); border:1px solid var(--border-color); text-align:center;\">
+                <h3 style=\"font-size:1.8rem; color:var(--primary);\" id=\"dev-stat-chats\">0</h3>
+                <p style=\"color:var(--light-text); font-size:0.85rem; font-weight:600;\">Total Chat</p>
+            </div>
+        </div>
+        <div style=\"display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;\" class=\"dev-tabs\">
+            <button class=\"btn btn-primary\" onclick=\"showDevTab('users')\">Pengguna</button>
+            <button class=\"btn btn-outline\" onclick=\"showDevTab('products')\">Barang</button>
+            <button class=\"btn btn-outline\" onclick=\"showDevTab('transactions')\">Transaksi</button>
+            <button class=\"btn btn-outline\" onclick=\"showDevTab('chats')\">Chat</button>
+        </div>
+        <div id=\"dev-tx-search\" style=\"display:none; margin-bottom:16px; max-width:400px;\">
+            <div class=\"input-group\">
+                <input type=\"text\" id=\"dev-search-tx\" placeholder=\"Cari ID Transaksi (Cth: TX123...)\" onkeyup=\"filterTxLogs()\">
+            </div>
+        </div>
+        <div style=\"overflow-x:auto; background:var(--card-bg); border-radius:var(--radius-lg);\" id=\"dev-table-wrapper\">
+            <table class=\"dev-table\" id=\"dev-data-table\"></table>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ============ STATE & STORAGE ============ */
+const LS_KEY = 'sansvictim_state_v2';
+const defaultState = () => ({
+    currentUserId: null,
+    users: [
+        { id:'u1', username:'Developer', storeName:'Dev Store', bio:'Owner platform', password:'123', pin:'1234', role:'developer', customRole:'Owner', verified:true, profilePic:null },
+        { id:'u2', username:'SansOfficial', storeName:'Sans Official Shop', bio:'Robux & Item Premium', password:'123', pin:'1111', role:'user', customRole:'Trusted', verified:true, profilePic:null },
+        { id:'u3', username:'UserBiasa', storeName:'Toko UserBiasa', bio:'Penjual baru', password:'123', pin:'0000', role:'user', customRole:'', verified:false, profilePic:null }
+    ],
+    products: [
+        { id:101, sellerId:'u2', category:'Robux', title:'1000 Robux via Gamepass (Cepat & Aman)', desc:'Proses via gamepass, pajak ditanggung pembeli. Proses instan jika sedang online.', price:80000, stock:5, discord:'https://discord.gg/sansvictim', wa:'081234567890', images:['https://placehold.co/800x500/FF6B00/FFFFFF?text=1000+Robux','https://placehold.co/800x500/2F2F2F/FFFFFF?text=Bukti+Transaksi','https://placehold.co/800x500/FFA24C/FFFFFF?text=Proses+Cepat'] },
+        { id:102, sellerId:'u3', category:'Item', title:'Pedang Langka Level Max', desc:'Dijual cepat butuh dana. Silahkan langsung kontak WA.', price:500000, stock:1, discord:'', wa:'08987654321', images:['https://placehold.co/800x500/2F2F2F/FFFFFF?text=Rare+Sword','https://placehold.co/800x500/666/FFFFFF?text=Stat+Item'] }
+    ],
+    orders: [],
+    chats: {}, // chatId -> { id, participants:[uid,uid], productId?, messages:[{id,senderId,text,image,ts,read:bool}] }
+    notifications: [], // { id, userId, type, text, targetId?, ts, read }
+    currentCategory: 'Semua',
+    searchQuery: ''
+});
+
+let state = loadState();
+function loadState() {
+    try {
+        const raw = localStorage.getItem(LS_KEY);
+        if(raw) {
+            const parsed = JSON.parse(raw);
+            // merge defaults for new fields
+            const d = defaultState();
+            return Object.assign({}, d, parsed, { users: parsed.users || d.users, products: parsed.products || d.products, orders: parsed.orders || [], chats: parsed.chats || {}, notifications: parsed.notifications || [] });
+        }
+    } catch(e) { console.warn('load state failed', e); }
+    return defaultState();
+}
+function saveState() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) { console.warn('save state failed', e); }
+}
+function currentUser() { return state.users.find(u => u.id === state.currentUserId) || null; }
+
+/* ============ UTILS ============ */
+const formatRp = a => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(a);
+const formatTime = ms => { const d = new Date(ms); return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`; };
+const formatDate = ms => { const d = new Date(ms); return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${formatTime(ms)}`; };
+const uid = (p='id') => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+function togglePw(inputId, iconEl) {
+    const input = document.getElementById(inputId);
+    if(input.type === 'password') { input.type='text'; iconEl.classList.remove('fa-eye-slash'); iconEl.classList.add('fa-eye'); iconEl.style.color='var(--primary)'; }
+    else { input.type='password'; iconEl.classList.remove('fa-eye'); iconEl.classList.add('fa-eye-slash'); iconEl.style.color='var(--light-text)'; }
+}
+function showToast(message, type='info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.borderLeftColor = type==='error' ? 'var(--danger)' : (type==='success' ? 'var(--success)' : 'var(--primary)');
+    let icon = '<i class=\"fa-solid fa-circle-info\" style=\"color:var(--primary); font-size:1.4rem;\"></i>';
+    if(type==='error') icon = '<i class=\"fa-solid fa-circle-exclamation\" style=\"color:var(--danger); font-size:1.4rem;\"></i>';
+    if(type==='success') icon = '<i class=\"fa-solid fa-circle-check\" style=\"color:var(--success); font-size:1.4rem;\"></i>';
+    toast.innerHTML = `<div>${message}</div>${icon}`;
+    container.appendChild(toast);
+    setTimeout(() => { if(container.contains(toast)) toast.remove(); }, 3000);
+}
+function showModal(title, message, isConfirm=false, onConfirm=null, customHTML='') {
+    const overlay = document.getElementById('custom-modal');
+    document.getElementById('modal-title').innerHTML = title;
+    document.getElementById('modal-text').innerHTML = message;
+    document.getElementById('modal-body-extra').innerHTML = customHTML;
+    const btnCancel = document.getElementById('modal-btn-cancel');
+    const btnConfirm = document.getElementById('modal-btn-confirm');
+    btnCancel.style.display = isConfirm ? 'flex' : 'none';
+    btnConfirm.innerText = isConfirm ? 'Ya, Lanjutkan' : 'Mengerti';
+    btnCancel.onclick = () => overlay.classList.remove('active');
+    btnConfirm.onclick = () => {
+        if(onConfirm) { const shouldClose = onConfirm(); if(shouldClose !== false) overlay.classList.remove('active'); }
+        else overlay.classList.remove('active');
+    };
+    overlay.classList.add('active');
+}
+function readFileAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); }); }
+function escapeHtml(s) { return String(s||'').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c])); }
+function getUserBadgeHTML(user) {
+    if(!user) return '';
+    let html = '';
+    if(user.verified) html += `<i class=\"fa-solid fa-circle-check verified-badge\" title=\"Terverifikasi\"></i>`;
+    if(user.customRole) html += `<span class=\"custom-role-badge\">${escapeHtml(user.customRole)}</span>`;
+    return html;
+}
+function openImgViewer(src) { document.getElementById('img-viewer-src').src = src; document.getElementById('img-viewer').classList.add('active'); }
+function closeImgViewer(e) { if(e.target.id === 'img-viewer' || e.target.closest('.img-viewer-close')) document.getElementById('img-viewer').classList.remove('active'); }
+
+/* ============ NAVIGATION ============ */
+function toggleSidebar() {
+    document.getElementById('sidebar-menu').classList.toggle('active');
+    document.getElementById('sidebar-overlay').classList.toggle('active');
+}
+function filterCategory(cat, element) {
+    state.currentCategory = cat;
+    document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+    if(element) element.classList.add('active');
+    document.getElementById('marketplace-title').innerHTML = cat === 'Semua'
+        ? `<i class=\"fa-solid fa-fire\"></i> PASAR TERBARU`
+        : `<i class=\"fa-solid fa-layer-group\"></i> KATEGORI: ${escapeHtml(cat.toUpperCase())}`;
+    toggleSidebar();
+    goToHome();
+}
+function searchProducts() { state.searchQuery = document.getElementById('search-input').value.toLowerCase(); renderProducts(); }
+function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    document.getElementById('settings-menu').classList.remove('show');
+    document.getElementById('notif-panel').classList.remove('show');
+    const nav = document.getElementById('main-nav');
+    nav.style.display = (screenId !== 'splash-screen' && screenId !== 'auth-screen') ? 'flex' : 'none';
+    if(nav.style.display === 'flex') updateNavbarUI();
+    window.scrollTo(0,0);
+}
+
+window.onload = () => {
+    // Splash min 1.5s
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        splash.style.opacity = '0';
+        setTimeout(() => {
+            splash.classList.remove('active');
+            splash.style.display = 'none';
+            if(state.currentUserId && state.users.find(u => u.id === state.currentUserId)) {
+                goToHome();
+            } else {
+                switchScreen('auth-screen');
+            }
+        }, 500);
+    }, 1800);
+};
+
+/* ============ AUTH ============ */
+function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+}
+async function previewProfilePic(event, imgId, iconId) {
+    const file = event.target.files[0];
+    if(!file) return;
+    const base64 = await readFileAsDataURL(file);
+    const img = document.getElementById(imgId);
+    img.src = base64; img.style.display = 'block';
+    document.getElementById(iconId).style.display = 'none';
+    event.target.setAttribute('data-base64', base64);
+}
+function processLogin() {
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value;
+    if(!u || !p) return showModal('Error', 'Username dan Password wajib diisi!');
+    const user = state.users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+    if(user) {
+        state.currentUserId = user.id; saveState();
+        showToast(`Selamat datang, ${escapeHtml(user.username)}!`, 'success');
+        goToHome();
+    } else { showModal('Login Gagal', 'Username atau Password salah.'); }
+}
+function processRegister() {
+    const u = document.getElementById('reg-username').value.trim();
+    const sn = document.getElementById('reg-storename').value.trim();
+    const bio = document.getElementById('reg-bio').value.trim();
+    const p = document.getElementById('reg-password').value;
+    const pin = document.getElementById('reg-pin').value;
+    const pic = document.getElementById('reg-profile-pic').getAttribute('data-base64') || null;
+    if(!u || !p || !pin) return showModal('Error', 'Username, Password, dan PIN wajib diisi!');
+    if(pin.length !== 4 || !/^\d{4}$/.test(pin)) return showModal('Error', 'PIN harus 4 angka!');
+    if(state.users.find(x => x.username.toLowerCase() === u.toLowerCase())) return showModal('Gagal', 'Username sudah dipakai!');
+    const newUser = { id: uid('u'), username:u, storeName: sn || u, bio: bio || '', password:p, pin, role:'user', verified:false, customRole:'', profilePic:pic };
+    state.users.push(newUser); state.currentUserId = newUser.id; saveState();
+    showToast('Akun berhasil dibuat!', 'success'); goToHome();
+}
+function showForgotPassword() {
+    const html = `
+        <div class=\"input-group\" style=\"text-align:left;\"><label>Username</label><input type=\"text\" id=\"fp-username\"></div>
+        <div class=\"input-group\" style=\"text-align:left;\"><label>PIN Pemulihan (4 Angka)</label><input type=\"password\" id=\"fp-pin\" maxlength=\"4\"><i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('fp-pin', this)\"></i></div>
+        <div class=\"input-group\" style=\"text-align:left;\"><label>Password Baru</label><input type=\"password\" id=\"fp-newpass\"><i class=\"fa-regular fa-eye-slash pw-toggle\" onclick=\"togglePw('fp-newpass', this)\"></i></div>
+    `;
+    showModal('Lupa Password', 'Masukkan Username dan PIN Pemulihan.', true, () => {
+        const u = document.getElementById('fp-username').value.trim();
+        const pin = document.getElementById('fp-pin').value;
+        const np = document.getElementById('fp-newpass').value;
+        if(!u || !pin || !np) { showToast('Semua kolom wajib diisi!', 'error'); return false; }
+        const user = state.users.find(x => x.username.toLowerCase() === u.toLowerCase());
+        if(!user || user.pin !== pin) { showToast('Data tidak cocok!', 'error'); return false; }
+        user.password = np; saveState();
+        showToast('Password diubah! Silahkan login.', 'success'); return true;
+    }, html);
+}
+function confirmLogout() {
+    showModal('Keluar', 'Yakin keluar dari akun?', true, () => {
+        state.currentUserId = null; saveState();
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        switchScreen('auth-screen');
+        showToast('Anda telah keluar.');
+    });
+}
+
+/* ============ NAVBAR & DROPDOWNS ============ */
+function updateNavbarUI() {
+    const user = currentUser(); if(!user) return;
+    const nameSpan = document.getElementById('nav-username');
+    nameSpan.innerHTML = escapeHtml(user.username) + getUserBadgeHTML(user);
+    document.getElementById('nav-dev-icon').style.display = user.role === 'developer' ? 'block' : 'none';
+    const navImg = document.getElementById('nav-profile-img'); const navIcon = document.getElementById('nav-profile-icon');
+    if(user.profilePic) { navImg.src = user.profilePic; navImg.style.display='block'; navIcon.style.display='none'; }
+    else { navImg.style.display='none'; navIcon.style.display='block'; }
+    updateBadges();
+}
+function toggleSettings(e) {
+    e && e.stopPropagation();
+    document.getElementById('settings-menu').classList.toggle('show');
+    document.getElementById('notif-panel').classList.remove('show');
+}
+function toggleNotifPanel(e) {
+    e && e.stopPropagation();
+    document.getElementById('notif-panel').classList.toggle('show');
+    document.getElementById('settings-menu').classList.remove('show');
+    renderNotifPanel();
+}
+window.addEventListener('click', e => {
+    if(!e.target.closest('.profile-area') && !e.target.closest('.settings-dropdown')) document.getElementById('settings-menu').classList.remove('show');
+    if(!e.target.closest('.notif-panel') && !e.target.closest('[title=\"Notifikasi\"]')) document.getElementById('notif-panel').classList.remove('show');
+});
+
+function handleCustomerService() { window.open('https://discord.com', '_blank'); }
+function goToHome() { switchScreen('main-screen'); renderProducts(); }
+
+/* ============ NOTIFICATIONS ============ */
+function pushNotif(userId, type, text, targetId=null) {
+    state.notifications.push({ id: uid('n'), userId, type, text, targetId, ts: Date.now(), read: false });
+    saveState(); updateBadges();
+}
+function updateBadges() {
+    const me = currentUser(); if(!me) return;
+    const unreadNotif = state.notifications.filter(n => n.userId === me.id && !n.read).length;
+    const badge = document.getElementById('notif-badge');
+    if(unreadNotif > 0) { badge.classList.remove('hidden'); badge.innerText = unreadNotif > 99 ? '99+' : unreadNotif; }
+    else badge.classList.add('hidden');
+
+    const unreadChat = Object.values(state.chats).reduce((acc, ch) => {
+        if(!ch.participants.includes(me.id)) return acc;
+        return acc + ch.messages.filter(m => m.senderId !== me.id && !m.read).length;
+    }, 0);
+    const cBadge = document.getElementById('chat-badge');
+    if(unreadChat > 0) { cBadge.classList.remove('hidden'); cBadge.innerText = unreadChat > 99 ? '99+' : unreadChat; }
+    else cBadge.classList.add('hidden');
+}
+function renderNotifPanel() {
+    const me = currentUser(); if(!me) return;
+    const list = document.getElementById('notif-panel-list');
+    const myNotifs = state.notifications.filter(n => n.userId === me.id).sort((a,b)=>b.ts-a.ts);
+    if(myNotifs.length === 0) { list.innerHTML = '<div class=\"notif-panel-empty\">Belum ada notifikasi.</div>'; return; }
+    list.innerHTML = myNotifs.map(n => {
+        const iconMap = { chat:'fa-comment', order:'fa-receipt', order_confirm:'fa-circle-check', order_cancel:'fa-circle-xmark', system:'fa-bell' };
+        const icon = iconMap[n.type] || 'fa-bell';
+        return `<div class=\"notif-item ${n.read?'':'unread'}\" onclick=\"handleNotifClick('${n.id}')\">
+            <i class=\"fa-solid ${icon}\"></i>
+            <div class=\"notif-item-text\">${escapeHtml(n.text)}<div class=\"notif-item-time\">${formatDate(n.ts)}</div></div>
+        </div>`;
+    }).join('');
+}
+function handleNotifClick(notifId) {
+    const n = state.notifications.find(x => x.id === notifId);
+    if(!n) return;
+    n.read = true; saveState(); updateBadges();
+    if(n.type === 'chat' && n.targetId) { openChat(n.targetId); }
+    else if(n.type && n.type.startsWith('order')) { goToHistory(); }
+    document.getElementById('notif-panel').classList.remove('show');
+}
+function markAllNotifRead() {
+    const me = currentUser(); if(!me) return;
+    state.notifications.forEach(n => { if(n.userId === me.id) n.read = true; });
+    saveState(); updateBadges(); renderNotifPanel();
+}
+
+/* ============ PROFILE ============ */
+function goToProfile() {
+    switchScreen('profile-screen');
+    const u = currentUser(); if(!u) return;
+    document.getElementById('edit-username').value = u.username;
+    document.getElementById('edit-storename').value = u.storeName || '';
+    document.getElementById('edit-bio').value = u.bio || '';
+    document.getElementById('edit-oldpass').value = '';
+    document.getElementById('edit-password').value = '';
+    document.getElementById('store-banner-name').innerHTML = escapeHtml(u.storeName || u.username) + getUserBadgeHTML(u);
+    document.getElementById('store-banner-bio').innerText = u.bio || 'Belum ada bio toko';
+    const img = document.getElementById('edit-pic-preview'); const icon = document.getElementById('edit-cam-icon');
+    if(u.profilePic) { img.src = u.profilePic; img.style.display='block'; icon.style.display='none'; document.getElementById('edit-profile-pic').setAttribute('data-base64', u.profilePic); }
+    else { img.style.display='none'; icon.style.display='block'; document.getElementById('edit-profile-pic').removeAttribute('data-base64'); }
+    renderMyProducts();
+}
+function updateProfile() {
+    const u = currentUser(); if(!u) return;
+    const newU = document.getElementById('edit-username').value.trim();
+    const newSN = document.getElementById('edit-storename').value.trim();
+    const newBio = document.getElementById('edit-bio').value.trim();
+    const oldP = document.getElementById('edit-oldpass').value;
+    const newP = document.getElementById('edit-password').value;
+    const newPic = document.getElementById('edit-profile-pic').getAttribute('data-base64') || u.profilePic;
+    if(!newU) return showToast('Username tidak boleh kosong!', 'error');
+    if(newU !== u.username) {
+        if(state.users.find(x => x.username.toLowerCase() === newU.toLowerCase() && x.id !== u.id)) return showToast('Username sudah dipakai!', 'error');
+        u.username = newU;
+    }
+    if(newP) {
+        if(!oldP || oldP !== u.password) return showToast('Password lama salah!', 'error');
+        u.password = newP;
+    }
+    u.storeName = newSN || u.username;
+    u.bio = newBio;
+    u.profilePic = newPic;
+    saveState(); updateNavbarUI();
+    document.getElementById('store-banner-name').innerHTML = escapeHtml(u.storeName) + getUserBadgeHTML(u);
+    document.getElementById('store-banner-bio').innerText = u.bio || 'Belum ada bio toko';
+    showToast('Profil diperbarui!', 'success');
+}
+function renderMyProducts() {
+    const container = document.getElementById('my-products-list-container');
+    const me = currentUser(); if(!me) return;
+    const myItems = state.products.filter(p => p.sellerId === me.id);
+    if(myItems.length === 0) { container.innerHTML = '<div style=\"text-align:center; color:var(--light-text); padding:24px;\">Belum ada barang di etalase.</div>'; return; }
+    container.innerHTML = myItems.map(p => {
+        const img = p.images && p.images.length ? p.images[0] : '';
+        return `<div class=\"my-product-item\">
+            <div class=\"my-product-info\">
+                <div style=\"position:relative;\">
+                    <img src=\"${img}\">
+                    ${p.stock===0?'<div style=\"position:absolute;inset:0;background:rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:bold;border-radius:8px;color:#000;\">HABIS</div>':''}
+                </div>
+                <div style=\"min-width:0;\">
+                    <div style=\"font-weight:600; font-size:1.02rem;\">${escapeHtml(p.title)}</div>
+                    <div style=\"color:var(--primary); font-weight:700;\">${formatRp(p.price)}</div>
+                    <div style=\"font-size:0.82rem; color:var(--light-text);\">Kategori: ${escapeHtml(p.category)} • Stok: ${p.stock}</div>
+                </div>
+            </div>
+            <div class=\"my-product-actions\">
+                <button class=\"btn btn-outline\" onclick=\"editProduct(${p.id})\">Edit</button>
+                <button class=\"btn btn-outline\" style=\"color:var(--danger); border-color:var(--danger);\" onclick=\"confirmDeleteProduct(${p.id})\">Hapus</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ============ UPLOAD / EDIT ============ */
+let tempSellImages = [];
+function goToUpload() {
+    document.getElementById('sell-form-title').innerHTML = 'Jual Barang Baru';
+    document.getElementById('edit-product-id').value = '';
+    document.getElementById('sell-title').value = ''; document.getElementById('sell-desc').value = '';
+    document.getElementById('sell-price').value = ''; document.getElementById('sell-stock').value = '1';
+    document.getElementById('sell-contact-discord').value = ''; document.getElementById('sell-contact-wa').value = '';
+    document.getElementById('sell-images').value = '';
+    document.getElementById('sell-image-preview-container').innerHTML = '';
+    document.getElementById('image-upload-group').style.display = 'block';
+    tempSellImages = [];
+    document.getElementById('btn-submit-product').innerHTML = 'Upload ke Marketplace';
+    switchScreen('upload-screen');
+}
+function editProduct(id) {
+    const p = state.products.find(x => x.id === id); if(!p) return;
+    document.getElementById('sell-form-title').innerHTML = 'Edit Barang';
+    document.getElementById('edit-product-id').value = p.id;
+    document.getElementById('sell-category').value = p.category;
+    document.getElementById('sell-title').value = p.title;
+    document.getElementById('sell-desc').value = p.desc;
+    document.getElementById('sell-price').value = p.price;
+    document.getElementById('sell-stock').value = p.stock;
+    document.getElementById('sell-contact-discord').value = p.discord || '';
+    document.getElementById('sell-contact-wa').value = p.wa || '';
+    tempSellImages = [...(p.images || [])];
+    const container = document.getElementById('sell-image-preview-container');
+    container.innerHTML = tempSellImages.map((src,i) => `<div style=\"position:relative;\"><img src=\"${src}\" style=\"width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);\"><button type=\"button\" onclick=\"removeSellImage(${i})\" style=\"position:absolute;top:-4px;right:-4px;background:var(--danger);color:white;border:none;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;\">×</button></div>`).join('');
+    document.getElementById('image-upload-group').style.display = 'block';
+    document.getElementById('btn-submit-product').innerHTML = 'Simpan Perubahan';
+    switchScreen('upload-screen');
+}
+function removeSellImage(idx) { tempSellImages.splice(idx,1); refreshSellImagePreviews(); }
+function refreshSellImagePreviews() {
+    const container = document.getElementById('sell-image-preview-container');
+    container.innerHTML = tempSellImages.map((src,i) => `<div style=\"position:relative;\"><img src=\"${src}\" style=\"width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);\"><button type=\"button\" onclick=\"removeSellImage(${i})\" style=\"position:absolute;top:-4px;right:-4px;background:var(--danger);color:white;border:none;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;\">×</button></div>`).join('');
+}
+async function previewSellImages(event) {
+    const files = event.target.files;
+    for(let i=0; i<files.length; i++) {
+        const b64 = await readFileAsDataURL(files[i]);
+        tempSellImages.push(b64);
+    }
+    refreshSellImagePreviews();
+    event.target.value = '';
+}
+function submitProduct() {
+    const editId = document.getElementById('edit-product-id').value;
+    const cat = document.getElementById('sell-category').value;
+    const title = document.getElementById('sell-title').value.trim();
+    const desc = document.getElementById('sell-desc').value.trim();
+    const price = document.getElementById('sell-price').value;
+    const stock = document.getElementById('sell-stock').value;
+    const discord = document.getElementById('sell-contact-discord').value.trim();
+    const wa = document.getElementById('sell-contact-wa').value.trim();
+    if(!title || !price || !desc || stock === '') return showModal('Peringatan', 'Judul, Deskripsi, Harga, dan Stok wajib diisi!');
+    if(tempSellImages.length === 0) return showModal('Peringatan', 'Mohon upload minimal 1 foto barang!');
+    if(editId) {
+        const p = state.products.find(x => x.id == editId);
+        if(p) { p.category=cat; p.title=title; p.desc=desc; p.price=parseInt(price); p.stock=parseInt(stock); p.discord=discord; p.wa=wa; p.images=[...tempSellImages]; showToast('Barang diperbarui!', 'success'); }
+    } else {
+        state.products.unshift({ id: Date.now(), sellerId: state.currentUserId, category:cat, title, desc, price:parseInt(price), stock:parseInt(stock), discord, wa, images:[...tempSellImages] });
+        showToast('Barang berhasil diupload!', 'success');
+    }
+    saveState(); goToProfile();
+}
+function confirmDeleteProduct(id) {
+    showModal('Hapus Barang', 'Yakin menghapus barang ini?', true, () => {
+        state.products = state.products.filter(p => p.id !== id); saveState();
+        showToast('Barang dihapus', 'success'); renderMyProducts();
+    });
+}
+
+/* ============ MARKETPLACE LISTING ============ */
+function renderProducts() {
+    const list = document.getElementById('product-list'); list.innerHTML = '';
+    let filtered = state.products;
+    if(state.currentCategory !== 'Semua') filtered = filtered.filter(p => p.category === state.currentCategory);
+    if(state.searchQuery) filtered = filtered.filter(p => p.title.toLowerCase().includes(state.searchQuery) || p.desc.toLowerCase().includes(state.searchQuery));
+    if(filtered.length === 0) { list.innerHTML = '<div style=\"grid-column:1/-1;text-align:center;padding:50px;color:var(--light-text);\">Tidak ada barang yang ditemukan.</div>'; return; }
+    filtered.forEach(p => {
+        const seller = state.users.find(u => u.id === p.sellerId) || { username:'Unknown' };
+        const mainImg = p.images && p.images.length ? p.images[0] : '';
+        const isSoldOut = p.stock === 0;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openProductDetail(p.id);
+        card.innerHTML = `
+            <div class=\"card-category-badge\">${escapeHtml(p.category)}</div>
+            ${!isSoldOut ? `<div class=\"card-stock-badge\" style=\"background:${p.stock<5?'var(--danger)':'var(--primary)'};\">Stok: ${p.stock}</div>` : ''}
+            <div class=\"card-img\">
+                ${isSoldOut ? '<div class=\"card-sold-out\">HABIS</div>' : ''}
+                ${mainImg ? `<img src=\"${mainImg}\" alt=\"\">` : ''}
+            </div>
+            <div class=\"card-info\">
+                <div>
+                    <div class=\"card-title\">${escapeHtml(p.title)}</div>
+                    <div class=\"card-seller\"><i class=\"fa-solid fa-store\" style=\"color:var(--border-color);\"></i> ${escapeHtml(seller.storeName || seller.username)} ${getUserBadgeHTML(seller)}</div>
+                </div>
+                <div class=\"card-price\">${formatRp(p.price)}</div>
+            </div>`;
+        list.appendChild(card);
+    });
+}
+
+/* ============ PRODUCT DETAIL + SLIDER ============ */
+let pdSlider = { idx: 0, count: 0, productId: null };
+function openProductDetail(id) {
+    const p = state.products.find(x => x.id === id); if(!p) return;
+    const seller = state.users.find(u => u.id === p.sellerId) || { username:'Unknown' };
+    const me = currentUser();
+    pdSlider = { idx: 0, count: p.images.length, productId: id };
+    const isSoldOut = p.stock === 0;
+    const isOwner = me && p.sellerId === me.id;
+
+    let slidesHtml = p.images.map(img => `<img src=\"${img}\" alt=\"\">`).join('');
+    let dotsHtml = p.images.map((_,i) => `<div class=\"slider-dot ${i===0?'active':''}\" onclick=\"goToSlide(${i})\"></div>`).join('');
+    let thumbsHtml = p.images.length > 1 ? p.images.map((img,i) => `<img src=\"${img}\" class=\"detail-thumb ${i===0?'active':''}\" onclick=\"goToSlide(${i})\">`).join('') : '';
+
+    let actionBtns = '';
+    if(isOwner) actionBtns = `<button class=\"btn btn-outline\" disabled>Ini adalah barang Anda</button>`;
+    else if(isSoldOut) actionBtns = `<button class=\"btn btn-outline\" disabled style=\"border-color:var(--danger); color:var(--danger);\">Stok Habis</button>`;
+    else actionBtns = `
+        <button class=\"btn btn-outline\" onclick=\"startChatWithSeller(${p.id})\"><i class=\"fa-solid fa-comment-dots\"></i> Tanyakan ke Penjual</button>
+        <button class=\"btn btn-primary\" style=\"font-size:1.05rem; padding:16px;\" onclick=\"openBuyModal()\"><i class=\"fa-solid fa-cart-shopping\"></i> Beli Sekarang</button>
+    `;
+
+    let contactBtns = '';
+    if(p.discord) contactBtns += `<button class=\"btn btn-discord\" onclick=\"window.open('${escapeHtml(p.discord)}', '_blank')\"><i class=\"fa-brands fa-discord\"></i> Discord</button>`;
+    if(p.wa) { const wa = `https://wa.me/${p.wa.replace(/[^0-9]/g,'')}`; contactBtns += `<button class=\"btn btn-wa\" onclick=\"window.open('${wa}','_blank')\"><i class=\"fa-brands fa-whatsapp\"></i> WhatsApp</button>`; }
+
+    document.getElementById('pd-container').innerHTML = `
+        <div class=\"detail-gallery\">
+            <div class=\"slider\" id=\"pd-slider\">
+                ${isSoldOut ? '<div class=\"card-sold-out\">HABIS</div>' : ''}
+                <div class=\"slider-track\" id=\"pd-slider-track\">${slidesHtml}</div>
+                ${p.images.length>1 ? `<button class=\"slider-arrow prev\" onclick=\"slidePrev()\"><i class=\"fa-solid fa-chevron-left\"></i></button><button class=\"slider-arrow next\" onclick=\"slideNext()\"><i class=\"fa-solid fa-chevron-right\"></i></button><div class=\"slider-dots\">${dotsHtml}</div>` : ''}
+            </div>
+            ${thumbsHtml ? `<div class=\"detail-thumbnails\">${thumbsHtml}</div>` : ''}
+        </div>
+        <div class=\"detail-info\">
+            <div class=\"detail-category\">${escapeHtml(p.category)}</div>
+            <h1 class=\"detail-title\">${escapeHtml(p.title)}</h1>
+            <div class=\"detail-price\">${formatRp(p.price)}</div>
+            <div class=\"detail-stock\" style=\"color:${isSoldOut?'var(--danger)':'var(--success)'};\"><i class=\"fa-solid fa-box\"></i> Tersedia ${p.stock} stok</div>
+            <div class=\"detail-seller-box\">
+                <div class=\"profile-pic\" style=\"width:48px; height:48px;\">${seller.profilePic ? `<img src=\"${seller.profilePic}\">` : '<i class=\"fa-solid fa-store\"></i>'}</div>
+                <div style=\"flex:1; min-width:0;\">
+                    <div style=\"font-weight:700; font-size:1.05rem;\">${escapeHtml(seller.storeName || seller.username)} ${getUserBadgeHTML(seller)}</div>
+                    <div style=\"font-size:0.85rem; color:var(--light-text);\">@${escapeHtml(seller.username)}</div>
+                </div>
+            </div>
+            ${contactBtns ? `<div class=\"contact-group\">${contactBtns}</div>` : ''}
+            <div class=\"detail-desc-box\">
+                <div class=\"detail-desc-title\">Deskripsi Lengkap</div>
+                <div class=\"detail-desc-content\">${escapeHtml(p.desc)}</div>
+            </div>
+            <div class=\"action-stack\">${actionBtns}</div>
+        </div>`;
+    switchScreen('product-detail-screen');
+    attachSliderSwipe();
+}
+function goToSlide(i) {
+    pdSlider.idx = Math.max(0, Math.min(i, pdSlider.count - 1));
+    const track = document.getElementById('pd-slider-track');
+    if(track) track.style.transform = `translateX(-${pdSlider.idx*100}%)`;
+    document.querySelectorAll('#pd-slider .slider-dot').forEach((d,idx) => d.classList.toggle('active', idx === pdSlider.idx));
+    document.querySelectorAll('.detail-thumb').forEach((t,idx) => t.classList.toggle('active', idx === pdSlider.idx));
+}
+function slidePrev() { goToSlide((pdSlider.idx - 1 + pdSlider.count) % pdSlider.count); }
+function slideNext() { goToSlide((pdSlider.idx + 1) % pdSlider.count); }
+function attachSliderSwipe() {
+    const slider = document.getElementById('pd-slider'); if(!slider) return;
+    let startX = 0, isDown = false;
+    slider.addEventListener('touchstart', e => { startX = e.touches[0].clientX; isDown = true; }, {passive:true});
+    slider.addEventListener('touchend', e => {
+        if(!isDown) return; isDown = false;
+        const diff = e.changedTouches[0].clientX - startX;
+        if(Math.abs(diff) > 40) { diff > 0 ? slidePrev() : slideNext(); }
+    });
+}
+
+/* ============ BUY ============ */
+let buyTargetProductId = null;
+function openBuyModal() {
+    const p = state.products.find(x => x.id === pdSlider.productId); if(!p) return;
+    buyTargetProductId = p.id;
+    document.getElementById('buy-item-title').innerText = p.title;
+    document.getElementById('buy-item-price').innerText = formatRp(p.price);
+    document.getElementById('buy-max-stock').innerText = p.stock;
+    const q = document.getElementById('buy-qty'); q.value = 1; q.max = p.stock;
+    updateBuyTotal();
+    document.getElementById('buy-modal').classList.add('active');
+}
+function updateBuyTotal() {
+    const p = state.products.find(x => x.id === buyTargetProductId); if(!p) return;
+    let qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    if(qty < 1) qty = 1;
+    if(qty > p.stock) { qty = p.stock; document.getElementById('buy-qty').value = qty; showToast(`Jumlah dipotong ke stok maksimum: ${qty}`, 'info'); }
+    document.getElementById('buy-total').innerText = formatRp(p.price * qty);
+}
+function processBuy() {
+    const p = state.products.find(x => x.id === buyTargetProductId); if(!p) return;
+    let qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    if(qty < 1) return showToast('Jumlah tidak valid!', 'error');
+    if(qty > p.stock) qty = p.stock;
+    if(qty === 0) return showToast('Stok habis!', 'error');
+    document.getElementById('buy-modal').classList.remove('active');
+
+    const me = currentUser();
+    const chat = getOrCreateChat(me.id, p.sellerId, p.id);
+    const orderId = 'TX' + Math.floor(Math.random()*90000 + 10000) + Date.now().toString().slice(-4);
+    const order = { id: orderId, productId: p.id, productName: p.title, price: p.price, qty, buyerId: me.id, sellerId: p.sellerId, status: 'pending', ts: Date.now(), chatId: chat.id };
+    state.orders.push(order);
+    // Auto-send pesan otomatis ke chat
+    chat.messages.push({ id: uid('m'), senderId: me.id, text: `[PESANAN BARU #${orderId}] Saya pesan ${qty}x \"${p.title}\" - Total ${formatRp(p.price*qty)}. Mohon konfirmasi ya 🙏`, image:null, ts: Date.now(), read:false, orderId });
+    pushNotif(p.sellerId, 'order', `Pesanan baru dari ${me.username}: ${qty}x ${p.title}`, chat.id);
+    saveState(); updateBadges();
+    showToast('Pesanan dikirim! Menunggu konfirmasi penjual.', 'success');
+    openChat(chat.id);
+}
+
+/* ============ ORDERS ============ */
+function confirmOrder(orderId) {
+    const o = state.orders.find(x => x.id === orderId); if(!o) return;
+    const me = currentUser(); if(!me || me.id !== o.sellerId) return showToast('Hanya penjual yang bisa konfirmasi', 'error');
+    if(o.status !== 'pending') return showToast('Status sudah diubah', 'error');
+    const p = state.products.find(x => x.id === o.productId);
+    if(!p || p.stock < o.qty) { o.status='cancelled'; saveState(); showToast('Stok tidak cukup, pesanan dibatalkan otomatis', 'error'); return; }
+    p.stock -= o.qty;
+    o.status = 'confirmed';
+    const chat = state.chats[o.chatId];
+    if(chat) chat.messages.push({ id: uid('m'), senderId: me.id, text:`✅ Pesanan #${o.id} DIKONFIRMASI. Stok sudah dipotong, silakan lanjut proses pembayaran/serah terima.`, image:null, ts:Date.now(), read:false });
+    pushNotif(o.buyerId, 'order_confirm', `Pesanan #${o.id} dikonfirmasi penjual!`, o.chatId);
+    saveState(); updateBadges(); renderHistory(currentHistoryTab); showToast('Pesanan dikonfirmasi', 'success');
+    if(document.getElementById('chat-screen').classList.contains('active')) openChat(o.chatId);
+}
+function cancelOrder(orderId) {
+    const o = state.orders.find(x => x.id === orderId); if(!o) return;
+    const me = currentUser();
+    if(o.status === 'completed' || o.status === 'cancelled') return showToast('Pesanan sudah final', 'error');
+    showModal('Batalkan Pesanan', 'Yakin batalkan pesanan ini?', true, () => {
+        const wasConfirmed = o.status === 'confirmed';
+        o.status = 'cancelled';
+        if(wasConfirmed) { const p = state.products.find(x => x.id === o.productId); if(p) p.stock += o.qty; }
+        const chat = state.chats[o.chatId];
+        if(chat) chat.messages.push({ id: uid('m'), senderId: me.id, text:`❌ Pesanan #${o.id} DIBATALKAN oleh ${me.username}`, image:null, ts:Date.now(), read:false });
+        const other = me.id === o.buyerId ? o.sellerId : o.buyerId;
+        pushNotif(other, 'order_cancel', `Pesanan #${o.id} dibatalkan`, o.chatId);
+        saveState(); updateBadges(); renderHistory(currentHistoryTab); showToast('Pesanan dibatalkan');
+        if(document.getElementById('chat-screen').classList.contains('active')) openChat(o.chatId);
+    });
+}
+function completeOrder(orderId) {
+    const o = state.orders.find(x => x.id === orderId); if(!o) return;
+    const me = currentUser(); if(me.id !== o.buyerId) return showToast('Hanya pembeli yang bisa konfirmasi selesai', 'error');
+    if(o.status !== 'confirmed') return showToast('Pesanan belum dikonfirmasi penjual', 'error');
+    o.status = 'completed';
+    const chat = state.chats[o.chatId];
+    if(chat) chat.messages.push({ id: uid('m'), senderId: me.id, text:`🎉 Pesanan #${o.id} SELESAI. Terima kasih!`, image:null, ts:Date.now(), read:false });
+    pushNotif(o.sellerId, 'order_confirm', `Pesanan #${o.id} ditandai selesai oleh pembeli`, o.chatId);
+    saveState(); updateBadges(); renderHistory(currentHistoryTab); showToast('Pesanan selesai', 'success');
+}
+
+/* ============ HISTORY ============ */
+let currentHistoryTab = 'all';
+function goToHistory() { switchScreen('history-screen'); renderHistory('all'); }
+function renderHistory(tab) {
+    currentHistoryTab = tab;
+    document.querySelectorAll('#history-tabs .btn').forEach((b,i) => {
+        b.className = (i === ['all','buy','sell'].indexOf(tab)) ? 'btn btn-primary' : 'btn btn-outline';
+    });
+    const container = document.getElementById('history-list-container');
+    const me = currentUser(); if(!me) return;
+    let list = state.orders.filter(o => o.buyerId === me.id || o.sellerId === me.id);
+    if(tab === 'buy') list = list.filter(o => o.buyerId === me.id);
+    if(tab === 'sell') list = list.filter(o => o.sellerId === me.id);
+    if(list.length === 0) { container.innerHTML = '<div style=\"text-align:center; padding:40px; color:var(--light-text); background:var(--card-bg); border-radius:var(--radius-lg);\">Belum ada riwayat pesanan.</div>'; return; }
+    container.innerHTML = list.sort((a,b)=>b.ts-a.ts).map(o => {
+        const isBuyer = o.buyerId === me.id;
+        const other = state.users.find(u => u.id === (isBuyer ? o.sellerId : o.buyerId)) || { username:'?' };
+        const roleText = isBuyer ? 'Pembelian' : 'Penjualan';
+        const statusClass = 'status-' + o.status;
+        const statusText = { pending:'Menunggu', confirmed:'Dikonfirmasi', completed:'Selesai', cancelled:'Dibatalkan' }[o.status] || o.status;
+        let actions = `<button class=\"btn btn-outline\" onclick=\"openChat('${o.chatId}')\"><i class=\"fa-solid fa-comment\"></i> Chat</button>`;
+        if(!isBuyer && o.status === 'pending') {
+            actions += `<button class=\"btn btn-success\" onclick=\"confirmOrder('${o.id}')\"><i class=\"fa-solid fa-check\"></i> Konfirmasi</button>`;
+            actions += `<button class=\"btn btn-danger\" onclick=\"cancelOrder('${o.id}')\">Batal</button>`;
+        }
+        if(isBuyer && o.status === 'confirmed') {
+            actions += `<button class=\"btn btn-primary\" onclick=\"completeOrder('${o.id}')\"><i class=\"fa-solid fa-check-double\"></i> Selesai</button>`;
+            actions += `<button class=\"btn btn-outline\" style=\"color:var(--danger); border-color:var(--danger);\" onclick=\"cancelOrder('${o.id}')\">Batal</button>`;
+        }
+        if(isBuyer && o.status === 'pending') {
+            actions += `<button class=\"btn btn-outline\" style=\"color:var(--danger); border-color:var(--danger);\" onclick=\"cancelOrder('${o.id}')\">Batal</button>`;
+        }
+        return `<div class=\"history-item\">
+            <div class=\"history-header\">
+                <div><span style=\"font-weight:700;\">${roleText}</span> · <span style=\"color:var(--light-text); font-size:0.85rem;\">${formatDate(o.ts)}</span></div>
+                <span class=\"status-chip ${statusClass}\">${statusText}</span>
+            </div>
+            <div class=\"history-body\">
+                <div>
+                    <div style=\"font-weight:600; font-size:1.02rem;\">${escapeHtml(o.productName)}</div>
+                    <div style=\"font-size:0.85rem; color:var(--light-text);\">${isBuyer?'Penjual':'Pembeli'}: <b>${escapeHtml(other.username)}</b> · Jumlah: ${o.qty}x · <span class=\"tx-id\">${o.id}</span></div>
+                </div>
+                <div style=\"font-weight:800; color:var(--primary); font-size:1.15rem;\">${formatRp(o.price * o.qty)}</div>
+            </div>
+            <div class=\"order-actions\">${actions}</div>
+        </div>`;
+    }).join('');
+}
+
+/* ============ CHAT ============ */
+let activeChatId = null;
+let chatPendingImages = [];
+
+function getOrCreateChat(uA, uB, productId=null) {
+    const existing = Object.values(state.chats).find(c => c.participants.includes(uA) && c.participants.includes(uB));
+    if(existing) { if(productId && !existing.productId) existing.productId = productId; return existing; }
+    const id = uid('c');
+    state.chats[id] = { id, participants: [uA, uB], productId, messages: [] };
+    return state.chats[id];
+}
+function goToChat() { switchScreen('chat-screen'); renderChatList(); activeChatId = null; resetChatActive(); }
+function resetChatActive() {
+    document.getElementById('chat-empty').style.display = 'flex';
+    document.getElementById('chat-active-header').style.display = 'none';
+    document.getElementById('chat-messages').style.display = 'none';
+    document.getElementById('chat-input-bar').style.display = 'none';
+}
+function closeChatActive() {
+    activeChatId = null; resetChatActive();
+    document.getElementById('chat-list-pane').classList.remove('hide-mobile');
+    document.getElementById('chat-main-pane').classList.add('hide-mobile');
+}
+function renderChatList() {
+    const me = currentUser(); if(!me) return;
+    const myChats = Object.values(state.chats).filter(c => c.participants.includes(me.id));
+    const list = document.getElementById('chat-list-items');
+    if(myChats.length === 0) { list.innerHTML = '<div style=\"padding:20px; text-align:center; color:var(--light-text); font-size:0.85rem;\">Belum ada percakapan. Mulai chat dari halaman produk.</div>'; return; }
+    list.innerHTML = myChats.sort((a,b) => {
+        const la = a.messages.length ? a.messages[a.messages.length-1].ts : 0;
+        const lb = b.messages.length ? b.messages[b.messages.length-1].ts : 0;
+        return lb - la;
+    }).map(c => {
+        const otherId = c.participants.find(id => id !== me.id);
+        const other = state.users.find(u => u.id === otherId) || { username:'?' };
+        const last = c.messages.length ? c.messages[c.messages.length-1] : null;
+        const unread = c.messages.filter(m => m.senderId !== me.id && !m.read).length;
+        const preview = last ? (last.image ? '📷 Gambar' : last.text) : 'Belum ada pesan';
+        return `<div class=\"chat-list-item ${unread>0?'unread':''} ${c.id===activeChatId?'active':''}\" onclick=\"openChat('${c.id}')\">
+            <div class=\"chat-list-avatar\">${other.profilePic ? `<img src=\"${other.profilePic}\">` : '<i class=\"fa-solid fa-user\"></i>'}</div>
+            <div class=\"chat-list-info\">
+                <div class=\"chat-list-name\">${escapeHtml(other.storeName || other.username)} ${getUserBadgeHTML(other)}</div>
+                <div class=\"chat-list-preview\">${escapeHtml(preview)}</div>
+            </div>
+            ${unread>0?`<div class=\"chat-list-unread\">${unread}</div>`:''}
+        </div>`;
+    }).join('');
+}
+function openChat(chatId) {
+    const me = currentUser(); if(!me) return;
+    if(!document.getElementById('chat-screen').classList.contains('active')) switchScreen('chat-screen');
+    const chat = state.chats[chatId]; if(!chat) return;
+    activeChatId = chatId;
+    // mark as read
+    chat.messages.forEach(m => { if(m.senderId !== me.id) m.read = true; });
+    saveState(); updateBadges();
+
+    const otherId = chat.participants.find(id => id !== me.id);
+    const other = state.users.find(u => u.id === otherId) || { username:'?' };
+    document.getElementById('chat-empty').style.display = 'none';
+    document.getElementById('chat-active-header').style.display = 'flex';
+    document.getElementById('chat-messages').style.display = 'flex';
+    document.getElementById('chat-input-bar').style.display = 'flex';
+    const avatar = document.getElementById('chat-active-avatar');
+    avatar.innerHTML = other.profilePic ? `<img src=\"${other.profilePic}\">` : '<i class=\"fa-solid fa-user\"></i>';
+    document.getElementById('chat-active-name').innerHTML = escapeHtml(other.storeName || other.username) + getUserBadgeHTML(other);
+    document.getElementById('chat-active-sub').innerText = `@${other.username}`;
+    renderChatMessages();
+    renderChatList();
+    document.getElementById('chat-list-pane').classList.add('hide-mobile');
+    document.getElementById('chat-main-pane').classList.remove('hide-mobile');
+}
+function renderChatMessages() {
+    const chat = state.chats[activeChatId]; if(!chat) return;
+    const me = currentUser();
+    const c = document.getElementById('chat-messages');
+    c.innerHTML = chat.messages.map(m => {
+        const mine = m.senderId === me.id;
+        return `<div class=\"chat-msg ${mine?'mine':'other'}\">
+            ${m.image ? `<img src=\"${m.image}\" onclick=\"openImgViewer('${m.image}')\">` : ''}
+            ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
+            <div class=\"chat-msg-time\">${formatTime(m.ts)}</div>
+        </div>`;
+    }).join('');
+    c.scrollTop = c.scrollHeight;
+}
+async function onChatImageSelect(event) {
+    const files = event.target.files;
+    for(let i=0; i<files.length; i++) {
+        const b64 = await readFileAsDataURL(files[i]);
+        chatPendingImages.push(b64);
+    }
+    renderChatImgPreviews(); event.target.value = '';
+}
+function renderChatImgPreviews() {
+    const c = document.getElementById('chat-img-preview-container');
+    c.innerHTML = chatPendingImages.map((src,i) => `<div style=\"position:relative;\"><img src=\"${src}\"><button onclick=\"removeChatImg(${i})\" style=\"position:absolute;top:-4px;right:-4px;background:var(--danger);color:white;border:none;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;\">×</button></div>`).join('');
+}
+function removeChatImg(i) { chatPendingImages.splice(i,1); renderChatImgPreviews(); }
+function sendChatMessage() {
+    const chat = state.chats[activeChatId]; if(!chat) return;
+    const me = currentUser();
+    const input = document.getElementById('chat-msg-input');
+    const text = input.value.trim();
+    if(!text && chatPendingImages.length === 0) return;
+    if(chatPendingImages.length > 0) {
+        chatPendingImages.forEach(img => {
+            chat.messages.push({ id: uid('m'), senderId: me.id, text:'', image: img, ts: Date.now(), read: false });
+        });
+        chatPendingImages = []; renderChatImgPreviews();
+    }
+    if(text) chat.messages.push({ id: uid('m'), senderId: me.id, text, image: null, ts: Date.now(), read: false });
+    input.value = '';
+    const otherId = chat.participants.find(id => id !== me.id);
+    pushNotif(otherId, 'chat', `Pesan baru dari ${me.username}`, chat.id);
+    saveState(); renderChatMessages(); renderChatList(); updateBadges();
+}
+function startChatWithSeller(productId) {
+    const p = state.products.find(x => x.id === productId); if(!p) return;
+    const me = currentUser(); if(!me) return;
+    if(p.sellerId === me.id) return showToast('Tidak bisa chat ke diri sendiri', 'error');
+    const chat = getOrCreateChat(me.id, p.sellerId, productId);
+    saveState();
+    openChat(chat.id);
+}
+
+/* ============ DEVELOPER ============ */
+function goToDeveloper() {
+    const me = currentUser();
+    if(!me || me.role !== 'developer') return showToast('Akses Ditolak', 'error');
+    switchScreen('dev-screen');
+    document.getElementById('dev-stat-users').innerText = state.users.length;
+    document.getElementById('dev-stat-products').innerText = state.products.length;
+    document.getElementById('dev-stat-chats').innerText = Object.keys(state.chats).length;
+    showDevTab('users');
+}
+function showDevTab(tabName) {
+    const table = document.getElementById('dev-data-table'); table.innerHTML = '';
+    document.getElementById('dev-tx-search').style.display = tabName === 'transactions' ? 'block' : 'none';
+    if(tabName === 'users') {
+        let html = '<tr><th>User</th><th>Toko</th><th>Role</th><th>Custom Badge</th><th>Verif</th><th>Aksi</th></tr>';
+        state.users.forEach(u => {
+            html += `<tr>
+                <td><strong>${escapeHtml(u.username)}</strong> ${getUserBadgeHTML(u)}</td>
+                <td>${escapeHtml(u.storeName||'-')}</td>
+                <td>
+                    <select onchange=\"devSetRole('${u.id}', this.value)\">
+                        <option value=\"user\" ${u.role==='user'?'selected':''}>user</option>
+                        <option value=\"seller_verified\" ${u.role==='seller_verified'?'selected':''}>seller_verified</option>
+                        <option value=\"admin\" ${u.role==='admin'?'selected':''}>admin</option>
+                        <option value=\"developer\" ${u.role==='developer'?'selected':''}>developer</option>
+                    </select>
+                </td>
+                <td><input type=\"text\" value=\"${escapeHtml(u.customRole||'')}\" placeholder=\"Owner/Trusted/...\" onblur=\"devSetCustomRole('${u.id}', this.value)\" style=\"padding:6px 8px; border-radius:6px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--dark-text); width:140px;\"></td>
+                <td><button class=\"btn ${u.verified?'btn-success':'btn-outline'}\" style=\"padding:5px 10px; font-size:0.78rem;\" onclick=\"devToggleVerif('${u.id}')\">${u.verified?'Verified':'Not'}</button></td>
+                <td>${u.id !== state.currentUserId ? `<button class=\"btn btn-danger\" style=\"padding:5px 10px; font-size:0.78rem;\" onclick=\"devDeleteUser('${u.id}')\">Hapus</button>` : '<span style=\"color:var(--light-text); font-size:0.75rem;\">(you)</span>'}</td>
+            </tr>`;
+        });
+        table.innerHTML = html;
+    } else if(tabName === 'products') {
+        let html = '<tr><th>Barang</th><th>Penjual</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>';
+        state.products.forEach(p => {
+            const seller = state.users.find(u => u.id === p.sellerId) || { username:'?' };
+            html += `<tr>
+                <td><strong>${escapeHtml(p.title)}</strong></td>
+                <td>${escapeHtml(seller.username)}</td>
+                <td>${formatRp(p.price)}</td>
+                <td>${p.stock}</td>
+                <td><button class=\"btn btn-danger\" style=\"padding:5px 10px; font-size:0.78rem;\" onclick=\"devDeleteProduct(${p.id})\">Hapus</button></td>
+            </tr>`;
+        });
+        table.innerHTML = html;
+    } else if(tabName === 'transactions') { filterTxLogs(); }
+    else if(tabName === 'chats') {
+        let html = '<tr><th>Chat ID</th><th>Peserta</th><th>Total Pesan</th><th>Update</th><th>Aksi</th></tr>';
+        Object.values(state.chats).forEach(c => {
+            const names = c.participants.map(id => (state.users.find(u=>u.id===id)||{username:'?'}).username).join(' ↔ ');
+            const last = c.messages.length ? c.messages[c.messages.length-1].ts : 0;
+            html += `<tr>
+                <td><span class=\"tx-id\">${c.id.slice(0,12)}</span></td>
+                <td>${escapeHtml(names)}</td>
+                <td>${c.messages.length}</td>
+                <td>${last?formatDate(last):'-'}</td>
+                <td><button class=\"btn btn-outline\" style=\"padding:5px 10px; font-size:0.78rem;\" onclick=\"devOpenChat('${c.id}')\">Lihat</button></td>
+            </tr>`;
+        });
+        table.innerHTML = html;
+    }
+    const btns = document.querySelectorAll('.dev-tabs .btn');
+    ['users','products','transactions','chats'].forEach((t,i) => { if(btns[i]) btns[i].className = tabName === t ? 'btn btn-primary' : 'btn btn-outline'; });
+}
+function devSetRole(uid, val) {
+    const u = state.users.find(x => x.id === uid); if(!u) return;
+    u.role = val; saveState(); showToast(`Role ${u.username} → ${val}`, 'success');
+}
+function devSetCustomRole(uid, val) {
+    const u = state.users.find(x => x.id === uid); if(!u) return;
+    u.customRole = val.trim(); saveState(); showDevTab('users');
+}
+function devToggleVerif(uid) {
+    const u = state.users.find(x => x.id === uid); if(!u) return;
+    u.verified = !u.verified; saveState(); showDevTab('users');
+}
+function devDeleteUser(uid) {
+    showModal('Hapus User', 'Yakin hapus user ini? Semua barang & chatnya juga akan dihapus.', true, () => {
+        state.users = state.users.filter(u => u.id !== uid);
+        state.products = state.products.filter(p => p.sellerId !== uid);
+        Object.keys(state.chats).forEach(k => { if(state.chats[k].participants.includes(uid)) delete state.chats[k]; });
+        saveState(); showDevTab('users'); showToast('User dihapus', 'success');
+    });
+}
+function devDeleteProduct(id) {
+    state.products = state.products.filter(p => p.id !== id); saveState();
+    document.getElementById('dev-stat-products').innerText = state.products.length;
+    showDevTab('products'); showToast('Barang dihapus', 'success');
+}
+function devOpenChat(chatId) {
+    const c = state.chats[chatId]; if(!c) return;
+    const names = c.participants.map(id => (state.users.find(u=>u.id===id)||{username:'?'}).username).join(' ↔ ');
+    const html = `<div style=\"max-height:50vh; overflow-y:auto; text-align:left; background:var(--bg-color); padding:14px; border-radius:8px;\">` +
+        c.messages.map(m => {
+            const sender = state.users.find(u=>u.id===m.senderId) || {username:'?'};
+            return `<div style=\"margin-bottom:10px;\"><b style=\"color:var(--primary);\">${escapeHtml(sender.username)}</b> <span style=\"color:var(--light-text); font-size:0.75rem;\">${formatTime(m.ts)}</span><br>${m.image?`<img src=\"${m.image}\" style=\"max-width:120px; border-radius:6px; margin-top:4px;\">`:''}${m.text?`<div>${escapeHtml(m.text)}</div>`:''}</div>`;
+        }).join('') + '</div>';
+    showModal(`Chat: ${escapeHtml(names)}`, '', false, null, html);
+}
+function filterTxLogs() {
+    const q = document.getElementById('dev-search-tx')?.value.toLowerCase() || '';
+    const table = document.getElementById('dev-data-table');
+    let html = '<tr><th>ID</th><th>Tanggal</th><th>Item</th><th>Pembeli → Penjual</th><th>Status</th><th>Total</th></tr>';
+    const sorted = [...state.orders].sort((a,b) => b.ts - a.ts);
+    sorted.forEach(tx => {
+        if(q && !tx.id.toLowerCase().includes(q)) return;
+        const buyer = state.users.find(u=>u.id===tx.buyerId) || {username:'?'};
+        const seller = state.users.find(u=>u.id===tx.sellerId) || {username:'?'};
+        html += `<tr>
+            <td><span class=\"tx-id\">${tx.id}</span></td>
+            <td>${formatDate(tx.ts)}</td>
+            <td>${tx.qty}x ${escapeHtml(tx.productName)}</td>
+            <td>${escapeHtml(buyer.username)} → ${escapeHtml(seller.username)}</td>
+            <td><span class=\"status-chip status-${tx.status}\">${tx.status}</span></td>
+            <td style=\"color:var(--primary); font-weight:bold;\">${formatRp(tx.price * tx.qty)}</td>
+        </tr>`;
+    });
+    table.innerHTML = html;
+}
+</script>
+</body>
+</html>
+"
+Observation: Create successful: /app/gg.html
